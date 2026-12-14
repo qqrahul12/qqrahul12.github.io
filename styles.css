@@ -263,8 +263,13 @@ code, pre {
 .hero-cta {
   display: flex;
   flex-wrap: wrap;
-  gap: 12px;
-  margin-bottom: 28px;
+  gap: 8px;
+  margin-bottom: 24px;
+}
+
+.hero-cta .btn {
+  padding: 9px 13px;
+  font-size: 0.84rem;
 }
 
 .stack-badges {
@@ -543,6 +548,10 @@ section[id] {
   display: grid;
   grid-template-columns: 1.1fr 0.9fr;
   gap: 20px;
+}
+
+.booking-layout > * {
+  min-width: 0;
 }
 
 .screen-arc {
@@ -1175,14 +1184,25 @@ footer {
 
 @media (max-width: 560px) {
   .container {
-    padding: 0 16px;
+    padding: 0 14px;
+  }
+  .brand {
+    font-size: 0.92rem;
+    gap: 8px;
+  }
+  .brand img {
+    width: 30px;
+    height: 30px;
   }
   .brand-sub {
     display: none;
   }
+  .nav-actions {
+    gap: 6px;
+  }
   .nav-actions .btn-sm {
-    padding: 6px 10px;
-    font-size: 0.76rem;
+    padding: 6px 9px;
+    font-size: 0.72rem;
   }
   .reel-topbar {
     padding: 12px 14px;
@@ -1192,17 +1212,29 @@ footer {
   }
   .reel-controls {
     width: 100%;
-    justify-content: space-between;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 6px;
   }
   .reel-controls .btn-sm {
-    padding: 6px 10px;
-    font-size: 0.76rem;
+    padding: 7px 8px;
+    font-size: 0.74rem;
+  }
+  .reel-modal {
+    padding: 10px;
   }
   .reel-stage {
-    padding: 16px;
+    padding: 14px;
   }
   .stage-panel {
-    padding: 14px;
+    padding: 12px;
+  }
+  .seat-grid {
+    gap: 5px;
+  }
+  .seat {
+    padding: 7px 2px;
+    font-size: 0.7rem;
   }
   .span-row {
     grid-template-columns: 125px 1fr 48px;
