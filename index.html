@@ -15,7 +15,7 @@
     href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="./styles.css?v=6" />
+  <link rel="stylesheet" href="./styles.css?v=7" />
 </head>
 <body>
   <header class="topbar">
@@ -70,8 +70,8 @@
           </h1>
           <p class="hero-lead">
             Backend platform engineer building the infrastructure teams rely on—API gateways, multi-tenant auth SDKs,
-            and event-driven microservices. Explore <strong>CineMind</strong>, my open-source AI Cinema OS
-            (Java 21, Spring Boot 3.3, Spring AI, Next.js 14) alongside 12 backend &amp; system-design modules.
+            and event-driven microservices. Explore <strong>CineMind</strong>, a full-stack cinema booking &amp;
+            Spring AI multi-agent platform (Java 21, Spring Boot 3.3, Next.js 14) alongside 12 backend &amp; system-design modules.
           </p>
           <div class="hero-cta">
             <button id="hero-play-reel" class="btn btn-primary">▶ Focus Demo Reel</button>
@@ -168,9 +168,12 @@
         <div class="exp-grid">
           <article class="exp-card">
             <div class="exp-head">
-              <div>
-                <div class="exp-role">Tech Lead</div>
-                <div class="exp-company">SalesCode.ai · Platform Engineering</div>
+              <div class="exp-title-row">
+                <span class="org-monogram" aria-hidden="true">SC</span>
+                <div>
+                  <div class="exp-role">Tech Lead</div>
+                  <div class="exp-company">SalesCode.ai · Platform Engineering</div>
+                </div>
               </div>
               <span class="exp-date">Aug 2025 – Present</span>
             </div>
@@ -184,9 +187,12 @@
 
           <article class="exp-card">
             <div class="exp-head">
-              <div>
-                <div class="exp-role">Software Engineer II (Promoted from SE I)</div>
-                <div class="exp-company">Cvent · Subscription &amp; Platform Systems</div>
+              <div class="exp-title-row">
+                <span class="org-monogram cvent" aria-hidden="true">CV</span>
+                <div>
+                  <div class="exp-role">Software Engineer II (Promoted from SE I)</div>
+                  <div class="exp-company">Cvent · Subscription &amp; Platform Systems</div>
+                </div>
               </div>
               <span class="exp-date">Jun 2021 – Jul 2025</span>
             </div>
@@ -197,6 +203,17 @@
               <li>Defined Datadog SLIs/SLOs, rolled out distributed tracing, and used Redis caching to cut critical p99 latency; earned <strong>3× Pat on the Back</strong> &amp; <strong>1× Quarterly Award</strong>.</li>
             </ul>
           </article>
+        </div>
+
+        <div class="edu-card">
+          <div class="exp-title-row">
+            <span class="org-monogram mnit" aria-hidden="true">MNIT</span>
+            <div>
+              <div style="font-weight:700;color:#fff;">Bachelor of Technology in Computer Science</div>
+              <div class="muted" style="font-size:0.86rem;">Malaviya National Institute of Technology (MNIT), Jaipur</div>
+            </div>
+          </div>
+          <span class="exp-date">2017 – 2021</span>
         </div>
       </div>
     </section>
@@ -209,9 +226,7 @@
             <div class="section-kicker">End-to-End Interactive Flow</div>
             <h2 class="section-title">CineMind Live Booking &amp; Payment Flow</h2>
             <p class="section-sub">
-              Walk through one continuous user journey with shared state: <strong>Ask AI</strong> →
-              <strong>Select Seats</strong> → <strong>Checkout &amp; Pay</strong> → <strong>My Ticket</strong> →
-              <strong>Wallet Ledger &amp; SplitMoney</strong>. Each step links directly to the Java backend code.
+              Ask the AI Concierge a real cinema question (watch it type live, pass security filters, and recommend exact seats), then walk through <strong>Seats</strong> → <strong>Checkout</strong> → <strong>My Ticket</strong> → <strong>Wallet &amp; SplitMoney</strong>.
             </p>
           </div>
         </div>
@@ -450,6 +465,6 @@
     </div>
   </footer>
 
-  <script src="./app.js?v=6"></script>
+  <script src="./app.js?v=7"></script>
 </body>
 </html>
