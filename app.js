@@ -56,6 +56,7 @@ const MODULES = [
     name: 'ai-assistant-service & ai-assistant-ui',
     category: 'ai',
     categoryLabel: 'AI & Orchestration',
+    href: 'https://github.com/qqrahul12/system-design-and-backend-craft/tree/master/ai-assistant-service',
     stack: ['Java 21', 'Spring AI 1.0', 'Next.js 14', 'WebFlux SSE', 'MCP'],
     desc: 'Flagship CineMind AI Cinema OS: dual-model routing (Gemini + Groq LPU), 768-dim vector RAG with citations, MCP JSON-RPC 2.0 server, prompt injection firewall, and Remote Config Bridge.'
   },
@@ -63,6 +64,7 @@ const MODULES = [
     name: 'movie-booking-service',
     category: 'distributed',
     categoryLabel: 'Distributed Systems',
+    href: 'https://github.com/qqrahul12/system-design-and-backend-craft/tree/master/movie-booking-service',
     stack: ['Java 21', 'Spring Boot 3', 'Redisson', 'Resilience4j', 'JPA'],
     desc: 'High-concurrency flash-sale seat reservation engine using pessimistic/optimistic locking, Redisson distributed locks, Token Bucket rate limiting, and CompletableFuture async checkout.'
   },
@@ -70,6 +72,7 @@ const MODULES = [
     name: 'payment-service',
     category: 'distributed',
     categoryLabel: 'Distributed Systems',
+    href: 'https://github.com/qqrahul12/system-design-and-backend-craft/tree/master/payment-service',
     stack: ['Java 21', 'Idempotency-Key', 'Adapter Pattern', 'Outbox'],
     desc: 'Polymorphic payment gateway unification with Idempotency-Key deduplication, pre-auth hold/capture lifecycle, and transactional outbox reliability.'
   },
@@ -77,6 +80,7 @@ const MODULES = [
     name: 'promo-service',
     category: 'lld',
     categoryLabel: 'LLD & Engines',
+    href: 'https://github.com/qqrahul12/system-design-and-backend-craft/tree/master/promo-service',
     stack: ['Spring Boot', 'AST Rule Engine', 'Stacking Resolver'],
     desc: 'Dynamic Abstract Syntax Tree (AST) rule evaluator and stacking conflict resolver for multi-tenant cart promotions and theatrical bundle discounts.'
   },
@@ -84,6 +88,7 @@ const MODULES = [
     name: 'cache',
     category: 'lld',
     categoryLabel: 'LLD & Engines',
+    href: 'https://github.com/qqrahul12/system-design-and-backend-craft/tree/master/cache',
     stack: ['Java 21', 'ReentrantLock', 'Caffeine', 'Decorator'],
     desc: 'Handcrafted thread-safe LruCache using doubly-linked sentinel nodes and ReentrantLock alongside a Caffeine adapter and Decorator pattern wrappers.'
   },
@@ -91,6 +96,7 @@ const MODULES = [
     name: 'SplitMoney',
     category: 'lld',
     categoryLabel: 'LLD & Engines',
+    href: 'https://github.com/qqrahul12/system-design-and-backend-craft/tree/master/SplitMoney',
     stack: ['Java 21', 'Concurrency', 'Graph Settlement'],
     desc: 'Multi-currency group expense-sharing and debt-simplification engine (Splitwise LLD) integrated into CineMind squad ticket checkouts.'
   },
@@ -98,6 +104,7 @@ const MODULES = [
     name: 'food-chain-service',
     category: 'distributed',
     categoryLabel: 'Distributed Systems',
+    href: 'https://github.com/qqrahul12/system-design-and-backend-craft/tree/master/food-chain-service',
     stack: ['Java', 'Kafka', 'Redis Geo'],
     desc: 'High-throughput geospatial location ingestion and real-time driver dispatch matching engine modeled on Uber/DoorDash architectures.'
   },
@@ -105,6 +112,7 @@ const MODULES = [
     name: 'Chat & file-manager',
     category: 'distributed',
     categoryLabel: 'Distributed Systems',
+    href: 'https://github.com/qqrahul12/system-design-and-backend-craft/tree/master/Chat',
     stack: ['WebSockets', 'SHA-256 Chunking', 'Metadata Index'],
     desc: 'Real-time WebSocket chat presence server paired with a Dropbox-style 4MB file chunking and SHA-256 deduplication indexer.'
   },
@@ -112,6 +120,7 @@ const MODULES = [
     name: 'System Design Hub (.learn/.docs/)',
     category: 'ai',
     categoryLabel: 'Architecture Guides',
+    href: 'https://github.com/qqrahul12/system-design-and-backend-craft/blob/master/README.md',
     stack: ['21 Deep Dives', 'CAP / PACELC', 'Sharding', 'LLMOps'],
     desc: '21 structured engineering guides covering Consistent Hashing, LSM vs B+ Trees, Token Bucket rate limiting, Structured MDC logging, and Enterprise RAG/MCP.'
   }
@@ -247,6 +256,11 @@ function renderBookingScene(panel) {
 
   const basePrice = 14.0;
   const uplift = selectedFormat === 'IMAX' ? 6.5 : selectedFormat === '4DX' ? 9.0 : 0.0;
+  const strategyBeanMap = {
+    STANDARD: 'StandardCatalogPricingStrategy',
+    IMAX: 'ImaxLargeFormatStrategy',
+    '4DX': 'FourDxMotionStrategy (OCP)'
+  };
   const count = selectedSeats.size;
   const subtotal = (basePrice + uplift) * count;
   const tax = subtotal * 0.08;
@@ -275,9 +289,7 @@ function renderBookingScene(panel) {
           <div class="receipt-row"><span>Selected Seats</span><strong style="color:#fff">${
             count ? Array.from(selectedSeats).sort().join(', ') : 'None'
           }</strong></div>
-          <div class="receipt-row"><span>Strategy Bean</span><code>${
-            selectedFormat === 'STANDARD' ? 'StandardCatalogPricingStrategy' : 'ImaxLargeFormatStrategy'
-          }</code></div>
+          <div class="receipt-row"><span>Strategy Bean</span><code>${strategyBeanMap[selectedFormat]}</code></div>
           <div class="receipt-row"><span>Base ($14.00) + Uplift ($${uplift.toFixed(2)})</span><span>$${(
             basePrice + uplift
           ).toFixed(2)} × ${count}</span></div>
@@ -478,11 +490,13 @@ function renderResilienceScene(panel) {
     HALF_OPEN: 'Probing upstream with 3 permitted test calls to verify recovery before restoring full traffic.'
   };
 
+  const allowBadge = '<span class="perm-pill allow">ALLOW</span>';
+  const denyBadge = '<span class="perm-pill deny">DENY</span>';
   const roles = {
-    GUEST: { booking: '✅', chat: '✅', wallet: '❌', manager: '❌', admin: '❌' },
-    PATRON: { booking: '✅', chat: '✅', wallet: '✅', manager: '❌', admin: '❌' },
-    MANAGER: { booking: '✅', chat: '✅', wallet: '✅', manager: '✅', admin: '❌' },
-    EXECUTIVE_ADMIN: { booking: '✅', chat: '✅', wallet: '✅', manager: '✅', admin: '✅' }
+    GUEST: { booking: allowBadge, chat: allowBadge, wallet: denyBadge, manager: denyBadge, admin: denyBadge },
+    PATRON: { booking: allowBadge, chat: allowBadge, wallet: allowBadge, manager: denyBadge, admin: denyBadge },
+    MANAGER: { booking: allowBadge, chat: allowBadge, wallet: allowBadge, manager: allowBadge, admin: denyBadge },
+    EXECUTIVE_ADMIN: { booking: allowBadge, chat: allowBadge, wallet: allowBadge, manager: allowBadge, admin: allowBadge }
   };
 
   const activeR = roles[selectedRole];
@@ -514,26 +528,28 @@ function renderResilienceScene(panel) {
           .join('')}
       </div>
     </div>
-    <table class="rbac-table">
-      <thead>
-        <tr>
-          <th>Active Persona</th>
-          <th>/booking & /chat</th>
-          <th>/wallet & /split</th>
-          <th>/manager</th>
-          <th>/admin, /agent, /tracing</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr>
-          <td><code>${selectedRole}</code></td>
-          <td>${activeR.booking}</td>
-          <td>${activeR.wallet}</td>
-          <td>${activeR.manager}</td>
-          <td>${activeR.admin}</td>
-        </tr>
-      </tbody>
-    </table>
+    <div class="table-wrap">
+      <table class="rbac-table">
+        <thead>
+          <tr>
+            <th>Active Persona</th>
+            <th>/booking &amp; /chat</th>
+            <th>/wallet &amp; /split</th>
+            <th>/manager</th>
+            <th>/admin, /agent, /tracing</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>${selectedRole}</code></td>
+            <td>${activeR.booking}</td>
+            <td>${activeR.wallet}</td>
+            <td>${activeR.manager}</td>
+            <td>${activeR.admin}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
   `;
 
   panel.querySelectorAll('[data-cb]').forEach((btn) => {
@@ -565,8 +581,13 @@ function renderModules(filter) {
           </div>
           <p class="project-desc">${m.desc}</p>
         </div>
-        <div class="tag-list">
-          ${m.stack.map((t) => `<span class="tag">${t}</span>`).join('')}
+        <div>
+          <div class="tag-list">
+            ${m.stack.map((t) => `<span class="tag">${t}</span>`).join('')}
+          </div>
+          <a class="project-link" href="${m.href}" target="_blank" rel="noopener noreferrer">
+            Inspect Code on GitHub ↗
+          </a>
         </div>
       </article>
     `
