@@ -84,12 +84,15 @@ code, pre {
   font-weight: 700;
   font-size: 1rem;
   letter-spacing: -0.02em;
+  white-space: nowrap;
 }
 
 .brand img {
-  width: 34px;
-  height: 34px;
-  border-radius: 9px;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1.5px solid rgba(167, 139, 250, 0.55);
 }
 
 .brand-sub {
@@ -178,18 +181,46 @@ code, pre {
   align-items: center;
 }
 
+.profile-strip {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 18px;
+}
+
+.profile-avatar {
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid rgba(167, 139, 250, 0.65);
+  box-shadow: 0 8px 24px rgba(124, 58, 237, 0.25);
+  flex-shrink: 0;
+}
+
+.profile-meta-title {
+  font-weight: 700;
+  font-size: 1rem;
+  color: #fff;
+}
+
+.profile-meta-sub {
+  font-size: 0.84rem;
+  color: var(--text-muted);
+}
+
 .pill {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 6px 13px;
+  padding: 5px 12px;
   border-radius: 999px;
   background: rgba(124, 58, 237, 0.14);
   border: 1px solid rgba(167, 139, 250, 0.3);
   color: var(--violet-light);
-  font-size: 0.8rem;
+  font-size: 0.78rem;
   font-weight: 600;
-  margin-bottom: 18px;
+  margin-bottom: 8px;
 }
 
 .dot-pulse {
@@ -598,8 +629,14 @@ section[id] {
 .receipt-row {
   display: flex;
   justify-content: space-between;
+  align-items: center;
+  gap: 12px;
   margin-bottom: 8px;
   color: var(--text-muted);
+}
+
+.receipt-row > span:first-child {
+  white-space: nowrap;
 }
 
 .receipt-total {
@@ -805,6 +842,163 @@ section[id] {
   font-weight: 600;
 }
 
+.prompt-input-row {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.prompt-input {
+  flex: 1;
+  min-width: 0;
+  background: #0d0f18;
+  border: 1px solid var(--border-strong);
+  border-radius: 9px;
+  padding: 9px 12px;
+  color: #fff;
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+}
+
+.prompt-input:focus {
+  outline: none;
+  border-color: var(--violet-light);
+}
+
+.stage-footer-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+  font-size: 0.78rem;
+}
+
+.sim-tag {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: rgba(245, 158, 11, 0.12);
+  border: 1px solid rgba(245, 158, 11, 0.3);
+  color: #fbbf24;
+}
+
+/* Theater Focus Modal */
+.reel-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(4, 4, 8, 0.84);
+  backdrop-filter: blur(10px);
+}
+
+.reel-modal.open {
+  display: flex;
+}
+
+.reel-modal-inner {
+  width: 100%;
+  max-width: 1180px;
+  max-height: 92vh;
+  overflow-y: auto;
+}
+
+/* Experience Cards */
+.exp-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 18px;
+}
+
+.exp-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 22px;
+}
+
+.exp-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.exp-role {
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: #fff;
+}
+
+.exp-company {
+  color: var(--violet-light);
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.exp-date {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.exp-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 0.86rem;
+  color: var(--text-muted);
+}
+
+.exp-list li {
+  padding-left: 14px;
+  position: relative;
+}
+
+.exp-list li::before {
+  content: "›";
+  position: absolute;
+  left: 0;
+  color: var(--violet-light);
+  font-weight: 700;
+}
+
+/* Tradeoff Cards */
+.tradeoff-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin-top: 18px;
+}
+
+.tradeoff-card {
+  background: rgba(20, 21, 32, 0.7);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 18px;
+}
+
+.tradeoff-card h4 {
+  font-size: 0.95rem;
+  margin-bottom: 6px;
+  color: #fff;
+}
+
+.tradeoff-card p {
+  font-size: 0.84rem;
+  color: var(--text-muted);
+}
 /* Architecture Flow */
 .arch-grid {
   display: grid;
@@ -952,7 +1146,9 @@ footer {
   .booking-layout,
   .fin-grid,
   .arch-grid,
-  .cards-grid {
+  .cards-grid,
+  .exp-grid,
+  .tradeoff-grid {
     grid-template-columns: 1fr;
   }
   .dag-grid {
