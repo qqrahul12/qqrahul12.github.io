@@ -15,7 +15,7 @@
     href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="./styles.css?v=4" />
+  <link rel="stylesheet" href="./styles.css?v=5" />
 </head>
 <body>
   <header class="topbar">
@@ -200,11 +200,12 @@
       <div class="container">
         <div class="section-header">
           <div>
-            <div class="section-kicker">Interactive Walkthrough</div>
-            <h2 class="section-title">CineMind Architecture Simulator &amp; Demo Reel</h2>
+            <div class="section-kicker">End-to-End Interactive Flow</div>
+            <h2 class="section-title">CineMind Live Booking &amp; Payment Flow</h2>
             <p class="section-sub">
-              Interactive client-side simulation of CineMind's core flows, paired with direct links to the verified
-              Java 21 / Spring Boot 3 source classes in GitHub. Open <strong>Focus Mode</strong> for full-screen review.
+              Walk through one continuous user journey with shared state: <strong>Ask AI</strong> →
+              <strong>Select Seats</strong> → <strong>Checkout &amp; Pay</strong> → <strong>My Ticket</strong> →
+              <strong>Wallet Ledger &amp; SplitMoney</strong>. Each step links directly to the Java backend code.
             </p>
           </div>
         </div>
@@ -217,7 +218,7 @@
                 <span class="dot-y"></span>
                 <span class="dot-g"></span>
               </div>
-              <div class="reel-url" id="reel-url">CineMind Simulator • /booking</div>
+              <div class="reel-url" id="reel-url">CineMind Flow • Step 1: /chat</div>
               <div class="reel-controls">
                 <button class="btn btn-outline btn-sm" id="btn-prev">← Prev</button>
                 <button class="btn btn-primary btn-sm" id="btn-autoplay">▶ Auto-Play</button>
@@ -261,11 +262,11 @@
           </div>
           <a
             class="btn btn-outline btn-sm"
-            href="https://github.com/qqrahul12/system-design-and-backend-craft/blob/master/DEVELOPMENT.md"
+            href="https://github.com/qqrahul12/system-design-and-backend-craft/blob/master/README.md"
             target="_blank"
             rel="noopener noreferrer"
           >
-            Read DEVELOPMENT.md ↗
+            Read Architecture README ↗
           </a>
         </div>
 
@@ -443,6 +444,6 @@
     </div>
   </footer>
 
-  <script src="./app.js?v=4"></script>
+  <script src="./app.js?v=5"></script>
 </body>
 </html>

@@ -896,6 +896,78 @@ section[id] {
   color: #fbbf24;
 }
 
+.flow-cta-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.movie-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.addon-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 9px;
+  border: 1px solid var(--border-strong);
+  background: #141724;
+  margin-bottom: 12px;
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+
+.ticket-card {
+  background: linear-gradient(135deg, rgba(124, 58, 237, 0.16), rgba(244, 63, 94, 0.08));
+  border: 1px solid rgba(167, 139, 250, 0.45);
+  border-radius: 14px;
+  padding: 18px;
+}
+
+.ticket-meta {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin: 14px 0;
+  padding: 12px;
+  border-radius: 10px;
+  background: rgba(7, 7, 11, 0.65);
+  border: 1px solid var(--border);
+  font-size: 0.8rem;
+}
+
+.pay-methods {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.pay-option {
+  text-align: left;
+  padding: 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border-strong);
+  background: #0e1018;
+  color: var(--text);
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.pay-option.active {
+  border-color: var(--violet-light);
+  background: rgba(124, 58, 237, 0.18);
+}
+
 /* Theater Focus Modal */
 .reel-modal {
   position: fixed;
@@ -1157,7 +1229,9 @@ footer {
   .arch-grid,
   .cards-grid,
   .exp-grid,
-  .tradeoff-grid {
+  .tradeoff-grid,
+  .pay-methods,
+  .ticket-meta {
     grid-template-columns: 1fr;
   }
   .dag-grid {
