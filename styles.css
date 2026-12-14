@@ -175,7 +175,7 @@ code, pre {
 
 /* Hero */
 .hero {
-  padding: 64px 0 40px;
+  padding: 72px 0 40px;
 }
 
 .hero-grid {
@@ -1342,6 +1342,10 @@ footer {
 @media (max-width: 560px) {
   .container {
     padding: 0 14px;
+  }
+  .exp-head {
+    flex-direction: column;
+    gap: 6px;
   }
   .pill {
     border-radius: 10px;

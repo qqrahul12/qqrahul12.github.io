@@ -1142,8 +1142,8 @@ function renderWalletStep(panel) {
             <div style="display:flex;align-items:center;justify-content:space-between;margin:10px 0;">
               <span class="muted">Squad Size: <strong style="color:#fff">${flowState.splitCount} people</strong></span>
               <div style="display:flex;gap:6px;">
-                <button class="btn btn-outline btn-sm" id="split-dec">-</button>
-                <button class="btn btn-outline btn-sm" id="split-inc">+</button>
+                <button class="btn btn-outline btn-sm" id="split-dec" ${flowState.splitSettled ? 'disabled' : ''}>-</button>
+                <button class="btn btn-outline btn-sm" id="split-inc" ${flowState.splitSettled ? 'disabled' : ''}>+</button>
               </div>
             </div>
             <div class="receipt-row"><span>Your Share</span><span>${fmtCents(split.yourShareCents)}</span></div>
@@ -1192,11 +1192,13 @@ function renderWalletStep(panel) {
   }
 
   document.getElementById('split-dec').addEventListener('click', () => {
+    if (flowState.splitSettled) return;
     flowState.splitCount = Math.max(2, flowState.splitCount - 1);
     renderScene(4);
   });
 
   document.getElementById('split-inc').addEventListener('click', () => {
+    if (flowState.splitSettled) return;
     flowState.splitCount = Math.min(6, flowState.splitCount + 1);
     renderScene(4);
   });
