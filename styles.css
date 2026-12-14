@@ -120,6 +120,10 @@ code, pre {
   gap: 10px;
 }
 
+.mobile-subnav {
+  display: none;
+}
+
 /* Buttons */
 .btn {
   display: inline-flex;
@@ -1243,6 +1247,19 @@ footer {
   .nav-links {
     display: none;
   }
+  .mobile-subnav {
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    gap: 8px;
+    padding: 7px 14px;
+    border-top: 1px solid rgba(255, 255, 255, 0.06);
+    font-size: 0.76rem;
+    color: var(--text-muted);
+  }
+  .mobile-subnav a:hover {
+    color: #fff;
+  }
   .reel-sidebar {
     border-right: none;
     border-bottom: 1px solid var(--border);
@@ -1259,6 +1276,11 @@ footer {
 @media (max-width: 560px) {
   .container {
     padding: 0 14px;
+  }
+  .pill {
+    border-radius: 10px;
+    font-size: 0.72rem;
+    line-height: 1.35;
   }
   .brand {
     font-size: 0.92rem;
