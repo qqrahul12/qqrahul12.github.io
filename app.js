@@ -189,8 +189,10 @@ const OCCUPIED_SEATS = new Set(['A2', 'A3', 'B1', 'C4', 'C5']);
 
 let currentSceneIndex = 0;
 let autoplayTimer = null;
+let autoplayActionTimer = null;
 let typingTimer = null;
 let isFocusMode = false;
+let hasAutoTypedInline = false;
 
 let flowState = createInitialFlowState();
 
@@ -267,7 +269,25 @@ function init() {
   if (params.get('reel') === '1') {
     openFocusMode();
     startTypingPreset('recommend_imax');
+  } else {
+    setupInlineReelObserver();
   }
+}
+
+function setupInlineReelObserver() {
+  const target = document.getElementById('demo-reel');
+  if (!target || typeof IntersectionObserver === 'undefined') return;
+  const observer = new IntersectionObserver(
+    (entries) => {
+      if (entries.some((e) => e.isIntersecting) && !hasAutoTypedInline && currentSceneIndex === 0 && !flowState.isTyping) {
+        hasAutoTypedInline = true;
+        observer.disconnect();
+        startTypingPreset('recommend_imax');
+      }
+    },
+    { threshold: 0.35 }
+  );
+  observer.observe(target);
 }
 
 function bindGlobalControls() {
@@ -345,6 +365,10 @@ function openFocusMode() {
   document.body.style.overflow = 'hidden';
   focusBtn.textContent = '✕ Exit Focus';
   isFocusMode = true;
+
+  if (currentSceneIndex === 0 && !flowState.isTyping) {
+    startTypingPreset(flowState.presetKey || 'recommend_imax');
+  }
 }
 
 function closeFocusMode() {
@@ -361,6 +385,107 @@ function closeFocusMode() {
   isFocusMode = false;
 }
 
+function pulseElementClick(elId, callback) {
+  const el = document.getElementById(elId);
+  if (el) {
+    el.classList.remove('demo-clicking');
+    void el.offsetWidth;
+    el.classList.add('demo-clicking');
+  }
+  autoplayActionTimer = setTimeout(() => {
+    if (el) el.classList.remove('demo-clicking');
+    if (callback) callback();
+  }, 600);
+}
+
+function scheduleAutoplayStepActions() {
+  if (autoplayActionTimer) {
+    clearTimeout(autoplayActionTimer);
+    autoplayActionTimer = null;
+  }
+  if (!autoplayTimer) return;
+
+  if (currentSceneIndex === 0) {
+    autoplayActionTimer = setTimeout(() => {
+      if (!autoplayTimer || currentSceneIndex !== 0) return;
+      pulseElementClick('btn-to-seats', () => {
+        if (!autoplayTimer) return;
+        renderScene(1);
+        scheduleAutoplayStepActions();
+      });
+    }, 4400);
+  } else if (currentSceneIndex === 1) {
+    autoplayActionTimer = setTimeout(() => {
+      if (!autoplayTimer || currentSceneIndex !== 1) return;
+      pulseElementClick('btn-to-checkout', () => {
+        if (!autoplayTimer) return;
+        renderScene(2);
+        scheduleAutoplayStepActions();
+      });
+    }, 3800);
+  } else if (currentSceneIndex === 2) {
+    autoplayActionTimer = setTimeout(() => {
+      if (!autoplayTimer || currentSceneIndex !== 2) return;
+      const btnId = isCurrentOrderPaid() ? 'btn-view-paid-ticket' : 'btn-confirm-pay';
+      pulseElementClick(btnId, () => {
+        if (!autoplayTimer) return;
+        if (!isCurrentOrderPaid()) executeCheckout(false);
+        renderScene(3);
+        scheduleAutoplayStepActions();
+      });
+    }, 3800);
+  } else if (currentSceneIndex === 3) {
+    autoplayActionTimer = setTimeout(() => {
+      if (!autoplayTimer || currentSceneIndex !== 3) return;
+      if (flowState.ticket && !flowState.ticket.scanned) {
+        pulseElementClick('btn-scan-gate', () => {
+          if (!autoplayTimer) return;
+          flowState.ticket.scanned = true;
+          renderScene(3);
+          autoplayActionTimer = setTimeout(() => {
+            if (!autoplayTimer || currentSceneIndex !== 3) return;
+            pulseElementClick('btn-to-wallet', () => {
+              if (!autoplayTimer) return;
+              renderScene(4);
+              scheduleAutoplayStepActions();
+            });
+          }, 1600);
+        });
+      } else {
+        pulseElementClick('btn-to-wallet', () => {
+          if (!autoplayTimer) return;
+          renderScene(4);
+          scheduleAutoplayStepActions();
+        });
+      }
+    }, 2400);
+  } else if (currentSceneIndex === 4) {
+    autoplayActionTimer = setTimeout(() => {
+      if (!autoplayTimer || currentSceneIndex !== 4) return;
+      if (isCurrentOrderPaid() && !flowState.splitSettled) {
+        pulseElementClick('btn-settle-split', () => {
+          if (!autoplayTimer) return;
+          const btn = document.getElementById('btn-settle-split');
+          if (btn && !btn.disabled) btn.click();
+          autoplayActionTimer = setTimeout(() => {
+            if (!autoplayTimer || currentSceneIndex !== 4) return;
+            pulseElementClick('btn-new-booking', () => {
+              if (!autoplayTimer) return;
+              flowState.ticket = null;
+              flowState.paidFingerprint = null;
+              flowState.splitSettled = false;
+              flowState.gateError = '';
+              renderScene(0);
+              startTypingPreset('recommend_squad');
+              scheduleAutoplayStepActions();
+            });
+          }, 2000);
+        });
+      }
+    }, 2600);
+  }
+}
+
 function toggleAutoplay() {
   const playBtn = document.getElementById('btn-autoplay');
   if (autoplayTimer) {
@@ -368,22 +493,18 @@ function toggleAutoplay() {
     return;
   }
   playBtn.textContent = '⏸ Pause';
-  autoplayTimer = setInterval(() => {
-    if (currentSceneIndex === 2 && !isCurrentOrderPaid()) {
-      executeCheckout(false);
-    }
-    const nextIdx = (currentSceneIndex + 1) % SCENES.length;
-    renderScene(nextIdx);
-    if (nextIdx === 0) {
-      startTypingPreset('recommend_squad');
-    }
-  }, 5800);
+  autoplayTimer = true;
+  scheduleAutoplayStepActions();
 }
 
 function stopAutoplay() {
-  if (autoplayTimer) {
+  if (autoplayTimer && typeof autoplayTimer !== 'boolean') {
     clearInterval(autoplayTimer);
-    autoplayTimer = null;
+  }
+  autoplayTimer = null;
+  if (autoplayActionTimer) {
+    clearTimeout(autoplayActionTimer);
+    autoplayActionTimer = null;
   }
   const playBtn = document.getElementById('btn-autoplay');
   if (playBtn) playBtn.textContent = '▶ Auto-Play';
@@ -417,20 +538,28 @@ function startTypingPreset(presetKey) {
   flowState.typedText = '';
   renderScene(0);
 
+  const presetBtn = document.querySelector(`[data-preset="${presetKey}"]`);
+  if (presetBtn) {
+    presetBtn.classList.add('demo-clicking');
+    setTimeout(() => presetBtn.classList.remove('demo-clicking'), 500);
+  }
+
   let pos = 0;
   typingTimer = setInterval(() => {
     pos += 1;
     flowState.typedText = fullText.slice(0, pos);
     const input = document.getElementById('custom-prompt-input');
-    const preview = document.getElementById('typing-preview');
-    if (input) input.value = flowState.typedText;
-    if (preview) preview.textContent = flowState.typedText;
+    if (input) {
+      input.value = flowState.typedText;
+      input.classList.add('is-typing-focus');
+      input.scrollLeft = input.scrollWidth;
+    }
 
     if (pos >= fullText.length) {
       stopTypingAnimation();
       renderScene(0);
     }
-  }, 22);
+  }, 24);
 }
 
 function goToStep(idx) {
@@ -618,17 +747,18 @@ function renderAiStep(panel) {
     <div class="prompt-input-row">
       <input
         id="custom-prompt-input"
-        class="prompt-input"
+        class="prompt-input ${flowState.isTyping ? 'is-typing-focus' : ''}"
         type="text"
         placeholder="Ask AI (e.g. '3 seats for Spider-Verse with popcorn') or test SQLi..."
         value="${activeText.replace(/"/g, '&quot;')}"
       />
+      ${flowState.isTyping ? '<span class="typing-live-pill">TYPING...</span>' : ''}
       <button class="btn btn-outline btn-sm" id="btn-run-prompt">Ask AI</button>
     </div>
 
     ${
       flowState.isTyping
-        ? `<div class="terminal-out"><span>Streaming query to SecurityFilterChain: </span><strong id="typing-preview" style="color:#fff">${flowState.typedText}</strong><span class="typing-cursor"></span></div>`
+        ? `<div class="terminal-out"><span>Analyzing query stream in focused input field</span><span class="typing-cursor"></span></div>`
         : `
         <div class="pipeline-steps">
           <div class="pipe-node ${active.blocked && active.jailbreakStatus.includes('BLOCKED') ? 'block' : 'pass'}">
