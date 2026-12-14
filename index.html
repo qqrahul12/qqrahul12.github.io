@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rahul Jain — CineMind AI & Distributed Systems Showcase</title>
+  <meta
+    name="description"
+    content="Interactive portfolio & live system demo by Rahul Jain: CineMind Enterprise AI Cinema OS, Java 21 / Spring Boot 3 microservices, RAG, MCP, and high-concurrency distributed systems."
+  />
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a href="#top" class="brand">
+        <img src="./favicon.svg" alt="CineMind Logo" />
+        <span>
+          Rahul Jain
+          <span class="brand-sub">Backend • Distributed Systems • AI Platforms</span>
+        </span>
+      </a>
+      <nav class="nav-links">
+        <a href="#demo-reel">Interactive Demo</a>
+        <a href="#architecture">Architecture</a>
+        <a href="#modules">13 Modules</a>
+        <a href="#patterns">Design Patterns</a>
+      </nav>
+      <div class="nav-actions">
+        <a
+          class="btn btn-outline btn-sm"
+          href="https://github.com/qqrahul12/system-design-and-backend-craft"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          GitHub Repo ↗
+        </a>
+        <a class="btn btn-primary btn-sm" href="#demo-reel">Launch Demo</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Hero -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <div class="pill">
+            <span class="dot-pulse"></span>
+            Interactive Product & Architecture Demo Reel
+          </div>
+          <h1>
+            Building <span class="gradient-text">High-Concurrency Backends</span> &amp; Enterprise AI Systems.
+          </h1>
+          <p class="hero-lead">
+            Welcome to <strong>System Design &amp; Backend Craft</strong> by <strong>Rahul Jain</strong>
+            (<code>@qqrahul12</code>). Explore <strong>CineMind</strong>—an AI-native cinema operating system
+            pairing Java 21, Spring Boot 3.3, Spring AI, and Next.js 14—alongside 12 distributed systems
+            microservices and 21 architectural deep dives.
+          </p>
+          <div class="hero-cta">
+            <button id="hero-play-reel" class="btn btn-primary">▶ Play Interactive Demo Reel</button>
+            <a
+              class="btn btn-outline"
+              href="https://github.com/qqrahul12/system-design-and-backend-craft"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              View Source on GitHub
+            </a>
+            <a
+              class="btn btn-outline"
+              href="https://github.com/qqrahul12"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              @qqrahul12 Profile
+            </a>
+          </div>
+          <div class="stack-badges">
+            <span class="stack-badge">Java 21</span>
+            <span class="stack-badge">Spring Boot 3.3</span>
+            <span class="stack-badge">Spring AI 1.0</span>
+            <span class="stack-badge">Next.js 14 / TS</span>
+            <span class="stack-badge">PostgreSQL + Redis</span>
+            <span class="stack-badge">Resilience4j</span>
+            <span class="stack-badge">WebFlux SSE / WS</span>
+          </div>
+        </div>
+
+        <aside class="hero-card" aria-label="Repository Highlights">
+          <div class="hero-card-header">
+            <div>
+              <div style="font-weight:700;font-size:1rem;">CineMind &amp; Backend Craft</div>
+              <div class="muted" style="font-size:0.8rem;">Production Engineering Snapshot</div>
+            </div>
+            <span class="stage-badge">SSOT Verified</span>
+          </div>
+          <div class="metric-grid">
+            <div class="metric-box">
+              <div class="metric-val">13</div>
+              <div class="metric-label">Maven Microservice Modules</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-val">10+</div>
+              <div class="metric-label">GoF &amp; Enterprise Patterns</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-val">21</div>
+              <div class="metric-label">System Design Guides</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-val">59</div>
+              <div class="metric-label">Automated E2E Test Checks</div>
+            </div>
+          </div>
+          <div class="hero-card-footer">
+            <span>Zero Dual-Write • Parameterized SQL • PBAC</span>
+            <a href="#architecture" style="color:var(--violet-light);font-weight:600;">Explore Stack →</a>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- Interactive Demo Reel -->
+    <section id="demo-reel">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <div class="section-kicker">Interactive Walkthrough</div>
+            <h2 class="section-title">CineMind Live Demo Reel</h2>
+            <p class="section-sub">
+              Click any scene below or press <strong>Auto-Play Reel</strong> for a guided 5-scene walkthrough of
+              booking, prompt security, multi-agent orchestration, wallet ledgers, and resilience.
+            </p>
+          </div>
+        </div>
+
+        <div class="reel-shell">
+          <div class="reel-topbar">
+            <div class="window-dots" aria-hidden="true">
+              <span class="dot-r"></span>
+              <span class="dot-y"></span>
+              <span class="dot-g"></span>
+            </div>
+            <div class="reel-url" id="reel-url">localhost:3000/booking</div>
+            <div class="reel-controls">
+              <button class="btn btn-outline btn-sm" id="btn-prev">← Prev</button>
+              <button class="btn btn-primary btn-sm" id="btn-autoplay">▶ Auto-Play Reel</button>
+              <button class="btn btn-outline btn-sm" id="btn-next">Next →</button>
+            </div>
+          </div>
+
+          <div class="reel-progress-track">
+            <div class="reel-progress-fill" id="reel-progress"></div>
+          </div>
+
+          <div class="reel-body">
+            <div class="reel-sidebar" id="reel-sidebar"></div>
+            <div class="reel-stage">
+              <div class="stage-header">
+                <div>
+                  <h3 id="stage-title" style="font-size:1.25rem;font-weight:800;"></h3>
+                  <p id="stage-summary" class="muted" style="font-size:0.88rem;max-width:650px;margin-top:4px;"></p>
+                </div>
+                <span class="stage-badge" id="stage-badge"></span>
+              </div>
+              <div class="stage-panel" id="stage-panel"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Architecture -->
+    <section id="architecture">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <div class="section-kicker">System Architecture</div>
+            <h2 class="section-title">Decoupled Full-Stack &amp; SSOT Blueprint</h2>
+            <p class="section-sub">
+              Strict separation between presentation tokens, backend business logic, and PostgreSQL/Redis as the
+              authoritative Single Source of Truth.
+            </p>
+          </div>
+        </div>
+
+        <div class="arch-grid">
+          <div class="arch-card">
+            <h3>1. Next.js 14 Client</h3>
+            <p>Typed Service Gateway facade, PBAC access shields, and Remote Config Bridge with zero raw fetch calls in pages.</p>
+            <div class="tag-list">
+              <span class="tag">App Router</span>
+              <span class="tag">TypeScript</span>
+              <span class="tag">EventSource SSE</span>
+            </div>
+          </div>
+          <div class="arch-card">
+            <h3>2. Security &amp; Gateway</h3>
+            <p>PromptSecurityFilter Chain of Responsibility, atomic permission checks, and Token Bucket throttling.</p>
+            <div class="tag-list">
+              <span class="tag">PBAC / RBAC</span>
+              <span class="tag">Regex + Semantic Guard</span>
+              <span class="tag">OncePerRequestFilter</span>
+            </div>
+          </div>
+          <div class="arch-card">
+            <h3>3. Spring Boot 3.3 Core</h3>
+            <p>Java 21 domain services, Strategy pricing, Template Method checkouts, MCP JSON-RPC 2.0, and 7-agent Mediator.</p>
+            <div class="tag-list">
+              <span class="tag">Spring AI 1.0</span>
+              <span class="tag">Resilience4j</span>
+              <span class="tag">WebSockets</span>
+            </div>
+          </div>
+          <div class="arch-card">
+            <h3>4. SSOT Data &amp; AI</h3>
+            <p>Transactional PostgreSQL ledger (zero dual-write), Redisson distributed locks, SHA-256 semantic cache, Gemini + Groq LPU.</p>
+            <div class="tag-list">
+              <span class="tag">@Transactional</span>
+              <span class="tag">Redisson</span>
+              <span class="tag">768-dim RAG</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Modules -->
+    <section id="modules">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <div class="section-kicker">Engineering Portfolio</div>
+            <h2 class="section-title">Featured Modules &amp; Microservices</h2>
+            <p class="section-sub">
+              Filter across AI orchestration, high-concurrency distributed backends, and low-level design engines in the repository.
+            </p>
+          </div>
+        </div>
+
+        <div class="filter-bar">
+          <button class="format-pill active" data-filter="all">All Modules</button>
+          <button class="format-pill" data-filter="ai">AI &amp; Guides</button>
+          <button class="format-pill" data-filter="distributed">Distributed Systems</button>
+          <button class="format-pill" data-filter="lld">LLD &amp; Engines</button>
+        </div>
+
+        <div class="cards-grid" id="modules-grid"></div>
+      </div>
+    </section>
+
+    <!-- Design Patterns -->
+    <section id="patterns">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <div class="section-kicker">SOLID &amp; Clean Code</div>
+            <h2 class="section-title">Production Design Patterns Applied</h2>
+          </div>
+        </div>
+        <div class="cards-grid">
+          <div class="project-card">
+            <div>
+              <div class="project-top">
+                <span class="project-name">Strategy &amp; Adapter</span>
+                <span class="project-cat">OCP / LSP</span>
+              </div>
+              <p class="project-desc">
+                <code>PricingEngine</code> and <code>PaymentAdapterRegistry</code> dispatch via <code>supports()</code>
+                predicates and <code>@Order</code> chains with zero <code>instanceof</code> downcasting.
+              </p>
+            </div>
+          </div>
+          <div class="project-card">
+            <div>
+              <div class="project-top">
+                <span class="project-name">Template Method &amp; Memento</span>
+                <span class="project-cat">Transactions</span>
+              </div>
+              <p class="project-desc">
+                <code>OrderProcessor</code> subclasses orchestrate checkout invariants while
+                <code>WalletTransaction</code> enforces an immutable double-entry audit ledger.
+              </p>
+            </div>
+          </div>
+          <div class="project-card">
+            <div>
+              <div class="project-top">
+                <span class="project-name">Mediator &amp; Chain</span>
+                <span class="project-cat">AI &amp; Security</span>
+              </div>
+              <p class="project-desc">
+                <code>MultiAgentOrchestratorService</code> decouples autonomous agents, while
+                <code>SecurityFilterChain</code> blocks prompt injections before LLM spend.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <div>
+        <strong>Rahul Jain</strong> · System Design &amp; Backend Craft · CineMind AI Platform
+      </div>
+      <div style="display:flex;gap:16px;flex-wrap:wrap;">
+        <a href="https://github.com/qqrahul12/system-design-and-backend-craft" target="_blank" rel="noopener noreferrer">
+          GitHub Repository ↗
+        </a>
+        <a href="https://github.com/qqrahul12" target="_blank" rel="noopener noreferrer">
+          @qqrahul12 ↗
+        </a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="./app.js"></script>
+</body>
+</html>
