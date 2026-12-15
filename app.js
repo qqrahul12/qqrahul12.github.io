@@ -49,62 +49,62 @@ const SCENES = [
   {
     id: 'ai',
     step: 'STEP 01 / 05',
-    name: 'Ask AI Concierge',
-    desc: 'Live query typing + AI seat recommendation',
-    route: 'CineMind Flow • Step 1: /chat',
-    badge: 'SecurityFilterChain • AI Seat Advisor',
+    name: 'Discover & Ask AI',
+    desc: 'Browse showtimes + AI concierge',
+    route: 'CineMind • /discover & /chat',
+    badge: 'Now Playing • AI Concierge',
     codeLabel: 'SecurityFilterChain.java',
     codeUrl: `${REPO_BLOB}/ai-assistant-service/src/main/java/com/skills/ai/patterns/chain/SecurityFilterChain.java`,
     summary:
-      'Watch a specific cinema query type into the AI Concierge, clear Jailbreak/SQLi/PII filters, and recommend exact seats that pre-populate Step 2.'
+      'Browse Now Playing showtimes as a signed-in Patron ($120.00 wallet), ask the AI Concierge for seats under your budget, and jump straight to your screening.'
   },
   {
     id: 'booking',
     step: 'STEP 02 / 05',
-    name: 'Seat Selection & Pricing',
-    desc: 'Recommended seats + PricingEngine strategy',
-    route: 'CineMind Flow • Step 2: /booking',
-    badge: 'PricingEngine • Strategy Pattern',
+    name: 'Seats, Snacks & Promo',
+    desc: 'Live hold + Popcorn + SQUAD3',
+    route: 'CineMind • /booking',
+    badge: 'Redisson Lock • Pricing + AST',
     codeLabel: 'PricingEngine.java',
     codeUrl: `${REPO_BLOB}/ai-assistant-service/src/main/java/com/skills/ai/patterns/strategy/PricingEngine.java`,
     summary:
-      'Inspect the AI-recommended seats on the auditorium map, customize format (STANDARD / IMAX) or combo add-ons, and proceed to Checkout.'
+      'Hold seats on the auditorium map, add Gourmet Popcorn & Soda, and watch SQUAD3 apply 15% savings automatically.'
   },
   {
     id: 'checkout',
     step: 'STEP 03 / 05',
-    name: 'Checkout & Payment',
-    desc: 'ResilientCardAdapter / CineCash Wallet',
-    route: 'CineMind Flow • Step 3: /checkout & /payment',
-    badge: 'OrderProcessingTemplate • Resilience4j',
+    name: 'Instant Checkout',
+    desc: '1-click pay + double-tap guard',
+    route: 'CineMind • /checkout',
+    badge: '@IdempotentPayment • Resilience4j',
     codeLabel: 'ResilientCardPaymentAdapter.java',
     codeUrl: `${REPO_BLOB}/ai-assistant-service/src/main/java/com/skills/ai/patterns/adapter/ResilientCardPaymentAdapter.java`,
     summary:
-      'Review your exact seat order, test Resilience4j Circuit Breaker protection, and pay to mint your cryptographic ticket & ledger entry.'
+      'Complete payment in one click via CineCash Wallet or Card, mark seats permanently booked, and verify accidental double-taps never double-charge.'
   },
   {
     id: 'ticket',
     step: 'STEP 04 / 05',
-    name: 'My Ticket & Gate Pass',
-    desc: 'Issued pass + replay-safe check-in',
-    route: 'CineMind Flow • Step 4: /tickets',
+    name: 'Mobile QR Pass',
+    desc: 'QR ticket + auditorium check-in',
+    route: 'CineMind • /tickets',
     badge: 'TicketController • HMAC Pass',
     codeLabel: 'TicketController.java',
     codeUrl: `${REPO_BLOB}/ai-assistant-service/src/main/java/com/skills/ai/controller/TicketController.java`,
     summary:
-      'Inspect the issued ticket for your paid order, verify idempotent gate check-in (409 on replay), and jump to Wallet & SplitMoney.'
+      'Open your verified QR gate pass, scan cleanly at Auditorium entrance, and review cryptographic ticket details.'
   },
   {
     id: 'wallet',
     step: 'STEP 05 / 05',
-    name: 'Wallet Ledger & Split',
-    desc: 'Double-entry invariant + integer-cent split',
-    route: 'CineMind Flow • Step 5: /wallet & /split',
-    badge: 'WalletController • SplitMoney',
+    name: 'Wallet & Split Bill',
+    desc: 'Balance ledger + collect from squad',
+    route: 'CineMind • /wallet & /split',
+    badge: 'Double-Entry • SplitMoney',
     codeLabel: 'WalletController.java',
     codeUrl: `${REPO_BLOB}/ai-assistant-service/src/main/java/com/skills/ai/controller/WalletController.java`,
     summary:
-      'Verify the live double-entry ledger invariant (sum === balance), top up CineCash, and settle exact integer-cent squad shares.'
+      'Audit every dollar in your immutable wallet ledger and collect exact shares from Alex and Priya in one click.'
   }
 ];
 
@@ -188,39 +188,39 @@ const MODULES = [
 const ADMIN_SCENES = [
   {
     id: 'admin_config',
-    step: 'ADMIN 01 / 03',
-    name: 'Remote Config Bridge',
-    desc: 'Live surge & AI flags (Redis eviction)',
-    route: 'CineMind Admin • /admin (Remote Config)',
-    badge: 'RemoteConfigController • ADMIN_ACCESS',
+    step: 'MANAGER 01 / 03',
+    name: 'Theater Ops & Surge',
+    desc: 'Evening surge & live system safeguards',
+    route: 'CineMind Manager • /admin/config',
+    badge: 'RemoteConfigController • Safeguards',
     codeLabel: 'RemoteConfigController.java',
     codeUrl: `${REPO_BLOB}/ai-assistant-service/src/main/java/com/skills/ai/remoteconfig/RemoteConfigController.java`,
     summary:
-      'Adjust live surge_multiplier, max_seats_per_order, or ai_concierge_enabled with ADMIN_ACCESS RBAC validation; changes immediately propagate to Customer Step 2.'
+      'Configure peak evening surge for upcoming screenings (leaving paid tickets untouched) and monitor active Security, Circuit Breaker & Outbox safeguards.'
   },
   {
     id: 'admin_promos',
-    step: 'ADMIN 02 / 03',
-    name: 'AST Promo Studio',
-    desc: 'Enable/disable rules & stacking priority',
-    route: 'CineMind Admin • /admin (AST Promos)',
-    badge: 'PromoAstRuleEngine • PromoStackingResolver',
+    step: 'MANAGER 02 / 03',
+    name: 'Promotions Studio',
+    desc: 'Manage SQUAD3, IMAXVIP & stacking',
+    route: 'CineMind Manager • /admin/promos',
+    badge: 'PromoAstRuleEngine • Stacking',
     codeLabel: 'PromoAstRuleEngine.java',
     codeUrl: `${REPO_BLOB}/ai-assistant-service/src/main/java/com/skills/ai/promo/PromoAstRuleEngine.java`,
     summary:
-      'Toggle AST rules (SQUAD3, IMAXVIP, FIRSTPASS), inspect their predicate trees, and enforce EXCLUSIVE vs. STACKABLE priority across Customer checkouts.'
+      'Manage live promotions (SQUAD3, IMAXVIP, FIRSTPASS), inspect eligibility rules, and enforce stacking priority safely.'
   },
   {
     id: 'admin_outbox',
-    step: 'ADMIN 03 / 03',
-    name: 'Outbox Relay & Virtual Threads',
-    desc: 'SKIP LOCKED worker, DLQ & Saga spans',
-    route: 'CineMind Admin • /tracing (Outbox Monitor)',
-    badge: 'OutboxRelayWorker • Java 21 Virtual Threads',
+    step: 'MANAGER 03 / 03',
+    name: 'Live Orders & Outbox',
+    desc: 'Confirmed bookings & SSE dispatch',
+    route: 'CineMind Manager • /tracing/outbox',
+    badge: 'OutboxRelayWorker • Virtual Threads',
     codeLabel: 'OutboxRelayWorker.java',
     codeUrl: `${REPO_BLOB}/ai-assistant-service/src/main/java/com/skills/ai/outbox/OutboxRelayWorker.java`,
     summary:
-      'Monitor transactional outbox events claimed via PostgreSQL FOR UPDATE SKIP LOCKED, trigger Java 21 Virtual Thread dispatch, or inspect Saga rollbacks.'
+      'Inspect confirmed patron ticket bookings in real time alongside reliable Outbox notifications delivered over Java 21 Virtual Threads.'
   }
 ];
 
@@ -277,42 +277,42 @@ let typingTimer = null;
 let isFocusMode = false;
 let hasAutoTypedInline = false;
 
-const REEL_DURATION_MS = 80000;
+const REEL_DURATION_MS = 120000;
 const REEL_ACTS = [
   {
     id: 'act1',
-    label: '00:00 Firewall & AI',
+    label: '00:00 Discover & AI',
     startMs: 0,
-    endMs: 18000,
-    caption: 'Act 1 (Security & AI): Pre-LLM SecurityFilterChain blocks adversarial SQLi in 1.8ms (0 tokens), then allocates 3 Squad IMAX seats via Groq LPU.'
+    endMs: 26000,
+    caption: 'Act 1 (Browse & AI Concierge): Signed-in Patron ($120.00 wallet) browses Now Playing and asks AI for 3 Spider-Verse seats + popcorn under $65 ($47.27).'
   },
   {
     id: 'act2',
-    label: '00:18 AST Pricing',
-    startMs: 18000,
-    endMs: 34000,
-    caption: 'Act 2 (Strategy & AST): Redisson locks C1–C3; PricingEngine swaps Strategy beans to IMAX while PromoAstRuleEngine stacks SQUAD3 (-15%) + IMAXVIP (-$4).'
+    label: '00:26 Seats & Promo',
+    startMs: 26000,
+    endMs: 50000,
+    caption: 'Act 2 (Seats, Combo & SQUAD3): Auditorium holds C1–C3, pairs Popcorn Combo (+$12.50), and auto-applies SQUAD3 (-$7.73) — keeping total locked at $47.27.'
   },
   {
     id: 'act3',
-    label: '00:34 Saga & Idemp',
-    startMs: 34000,
-    endMs: 54000,
-    caption: 'Act 3 (Fault Tolerance): Resilience4j CB OPEN blocks card -> downstream fault triggers Card Pre-Auth Void ($0 net) -> Wallet settles & @IdempotentPayment dedups retries.'
+    label: '00:50 Instant Checkout',
+    startMs: 50000,
+    endMs: 72000,
+    caption: 'Act 3 (Checkout & Double-Tap Safe): Wallet pays $47.27 ($120 → $72.73), permanently books C1–C3, and proves accidental retry causes $0.00 extra debit.'
   },
   {
     id: 'act4',
-    label: '00:54 QR & Split',
-    startMs: 54000,
-    endMs: 68000,
-    caption: 'Act 4 (Outbox & SplitMoney): Virtual Threads deliver TICKET_ISSUED via SSE -> gate enforces 409 replay protection -> SplitMoney settles exact integer-cent squad shares.'
+    label: '01:12 QR & Split',
+    startMs: 72000,
+    endMs: 96000,
+    caption: 'Act 4 (QR Gate & Squad Split): Ticket scans green at Auditorium 03 entrance, then collects Alex ($15.76) & Priya ($15.76) -> closing balance $104.25.'
   },
   {
     id: 'act5',
-    label: '01:08 Admin SSOT',
-    startMs: 68000,
-    endMs: 80000,
-    caption: 'Act 5 (RBAC & SSOT): PATRON mutation returns 403 -> EXECUTIVE_ADMIN activates 1.15× surge & inspects SKIP LOCKED Outbox -> Customer checkout updates live.'
+    label: '01:36 Manager Ops',
+    startMs: 96000,
+    endMs: 120000,
+    caption: 'Act 5 (Theater Manager & Surge): Manager sees Spider-Verse C1–C3 Booked live, verifies safeguards, and sets 1.15× evening surge for Dune: Part Two 19:30.'
   }
 ];
 
@@ -360,6 +360,11 @@ function createInitialFlowState() {
     lockFlash: '',
     sagaVisual: 'IDLE',
     showHmacPayload: false,
+    bookedSeatsByMovie: {
+      dune2: new Set(),
+      interstellar: new Set(),
+      spiderverse: new Set()
+    },
     remoteConfig: {
       surgeMultiplier: 1.0,
       aiConciergeEnabled: true,
@@ -781,123 +786,150 @@ function pulseElementClick(elId, callback) {
 }
 
 const DIRECTOR_CUES = [
-  // Act 1 (0 - 18s): Security Block -> Squad AI Seat Allocation
-  { at: 0, id: 'a1_init', run: () => {
+  // Act 1 (0 - 26s): Customer Browses Now Playing -> Focuses Spider-Verse -> Types Budget Prompt -> Opens Seats
+  { at: 0, id: 'a1_discover', run: () => {
     flowState = createInitialFlowState();
     switchDemoMode('CUSTOMER', 0);
-    startTypingPreset('attack');
   }},
-  { at: 7200, id: 'a1_squad', run: () => {
+  { at: 5000, id: 'a1_pick_movie', run: () => {
+    pulseElementClick('movie-card-spiderverse', () => {
+      flowState.movieId = 'spiderverse';
+      flowState.seats = new Set(['C1', 'C2', 'C3']);
+      flowState.format = 'STANDARD';
+      flowState.addCombo = true;
+      flowState.presetKey = 'recommend_squad';
+      flowState.recommendationReason = AI_PRESETS.recommend_squad.reason;
+      flowState.idempotencyKey = nextIdempotencyKey('spiderverse');
+      renderScene(0);
+    });
+  }},
+  { at: 9000, id: 'a1_type_ai', run: () => {
     switchDemoMode('CUSTOMER', 0);
     startTypingPreset('recommend_squad');
   }},
-  { at: 15500, id: 'a1_pulse_next', run: () => {
+  { at: 22500, id: 'a1_go_seats', run: () => {
     pulseElementClick('btn-to-seats');
   }},
 
-  // Act 2 (18s - 34s): Redisson Lock + PricingEngine Strategy Swap + AST Promos
-  { at: 18000, id: 'a2_enter', run: () => {
+  // Act 2 (26s - 50s): Hold Seats -> Popcorn Combo -> SQUAD3 Auto-Promo ($47.27) -> Checkout
+  { at: 26000, id: 'a2_hold_seats', run: () => {
     flowState.movieId = 'spiderverse';
     flowState.seats = new Set(['C1', 'C2', 'C3']);
     flowState.format = 'STANDARD';
     flowState.addCombo = true;
-    flowState.lockFlash = 'Redisson Lock ACQUIRED: seat:C1,C2,C3 (TTL 300s)';
+    flowState.lockFlash = 'Seats C1, C2, C3 held (Redisson Lock • 5:00 hold)';
     switchDemoMode('CUSTOMER', 1);
   }},
-  { at: 23500, id: 'a2_imax', run: () => {
-    flowState.format = 'IMAX';
-    flowState.lockFlash = 'PricingEngine swapped -> ImaxLargeFormatStrategy (+AST stacking)';
+  { at: 32000, id: 'a2_combo_highlight', run: () => {
+    flowState.lockFlash = 'Gourmet Popcorn & Soda Combo (+$12.50) paired with tickets';
     renderScene(1);
+    pulseElementClick('addon-combo-label');
   }},
-  { at: 31500, id: 'a2_cta', run: () => {
+  { at: 38000, id: 'a2_promo_highlight', run: () => {
+    flowState.lockFlash = 'SQUAD3 auto-applied (-15% / -$7.73) • Total $47.27 (< $65 budget ✓)';
+    renderScene(1);
+    pulseElementClick('promo-card-SQUAD3');
+  }},
+  { at: 45500, id: 'a2_to_checkout', run: () => {
     pulseElementClick('btn-to-checkout');
   }},
 
-  // Act 3 (34s - 54s): Resilience4j CB OPEN -> Card Saga Rollback -> Wallet Settlement -> Idempotent Replay
-  { at: 34000, id: 'a3_cb_open', run: () => {
-    flowState.paymentMethod = 'CARD';
-    flowState.cbState = 'OPEN';
-    flowState.paymentError = 'Resilience4j Circuit Breaker OPEN — Card Gateway short-circuited safely.';
+  // Act 3 (50s - 72s): Review Order -> 1-Click Pay ($47.27) -> Books C1-C3 -> Double-Tap Safety
+  { at: 50000, id: 'a3_review', run: () => {
+    flowState.paymentMethod = 'WALLET';
+    flowState.cbState = 'CLOSED';
     switchDemoMode('CUSTOMER', 2);
   }},
-  { at: 38500, id: 'a3_saga_fault', run: () => {
-    flowState.cbState = 'CLOSED';
-    flowState.simulateSagaRollback = true;
-    executeCheckout(false);
-    renderScene(2);
+  { at: 56000, id: 'a3_pay_click', run: () => {
+    pulseElementClick('btn-confirm-pay', () => {
+      executeCheckout(false);
+      renderScene(2);
+    });
   }},
-  { at: 44500, id: 'a3_wallet_pay', run: () => {
-    flowState.paymentMethod = 'WALLET';
-    executeCheckout(false);
-    renderScene(2);
-  }},
-  { at: 49000, id: 'a3_idemp_replay', run: () => {
+  { at: 64000, id: 'a3_replay_safe', run: () => {
     const rbtn = document.getElementById('btn-test-idemp-replay');
     if (rbtn) {
-      rbtn.classList.add('demo-clicking');
-      rbtn.click();
+      pulseElementClick('btn-test-idemp-replay', () => {
+        rbtn.click();
+      });
     }
   }},
 
-  // Act 4 (54s - 68s): QR Ticket + HMAC JSON -> Gate 200 & 409 Replay -> Named SplitMoney
-  { at: 54000, id: 'a4_ticket', run: () => {
-    flowState.showHmacPayload = true;
+  // Act 4 (72s - 96s): Mobile QR Pass -> Auditorium Gate Check-In -> Wallet & Squad Split ($104.25)
+  { at: 72000, id: 'a4_view_pass', run: () => {
+    flowState.showHmacPayload = false;
+    flowState.gateError = '';
     switchDemoMode('CUSTOMER', 3);
   }},
-  { at: 57500, id: 'a4_scan_ok', run: () => {
-    flowState.showHmacPayload = false;
-    if (flowState.ticket) flowState.ticket.scanned = true;
-    renderScene(3);
-  }},
-  { at: 60000, id: 'a4_scan_409', run: () => {
-    if (flowState.ticket) {
-      flowState.gateError = `409 Conflict: Ticket ${flowState.ticket.passId} already scanned at Auditorium Gate (replay blocked).`;
+  { at: 78000, id: 'a4_gate_scan', run: () => {
+    pulseElementClick('btn-scan-gate', () => {
+      if (flowState.ticket) flowState.ticket.scanned = true;
       renderScene(3);
-    }
+    });
   }},
-  { at: 62500, id: 'a4_wallet_split', run: () => {
+  { at: 84000, id: 'a4_open_wallet', run: () => {
     switchDemoMode('CUSTOMER', 4);
   }},
-  { at: 65000, id: 'a4_settle', run: () => {
+  { at: 90000, id: 'a4_settle_squad', run: () => {
     const sbtn = document.getElementById('btn-settle-split');
-    if (sbtn && !sbtn.disabled) sbtn.click();
+    if (sbtn && !sbtn.disabled) {
+      pulseElementClick('btn-settle-split', () => {
+        sbtn.click();
+      });
+    }
   }},
 
-  // Act 5 (68s - 80s): Admin RBAC 403 -> Surge 1.15x -> Outbox SKIP LOCKED -> Live Customer Surge
-  { at: 68000, id: 'a5_rbac_deny', run: () => {
-    flowState.adminRole = 'PATRON';
-    flowState.adminError = '403 Forbidden: AuthService.requirePermission("ADMIN_ACCESS") blocked PATRON mutation.';
-    switchDemoMode('ADMIN', 0);
-  }},
-  { at: 71000, id: 'a5_admin_surge', run: () => {
+  // Act 5 (96s - 120s): Manager View Sees Live Booked Order -> Sets 1.15x Evening Surge -> Previews Dune 19:30
+  { at: 96000, id: 'a5_manager_orders', run: () => {
     flowState.adminRole = 'EXECUTIVE_ADMIN';
     flowState.adminError = '';
-    flowState.remoteConfig.surgeMultiplier = 1.15;
-    pushOutboxNotification('REMOTE_CONFIG_UPDATED', 'surge_multiplier', 'Surge Multiplier 1.15×', 'Redis @CacheEvict synced globally.');
-    renderScene(0);
-  }},
-  { at: 74000, id: 'a5_outbox', run: () => {
     switchDemoMode('ADMIN', 2);
   }},
-  { at: 77000, id: 'a5_live_customer', run: () => {
+  { at: 104000, id: 'a5_evening_surge', run: () => {
+    flowState.remoteConfig.surgeMultiplier = 1.15;
+    pushOutboxNotification(
+      'REMOTE_CONFIG_UPDATED',
+      'surge_multiplier',
+      'Evening Peak 1.15× Enabled',
+      'Applies to upcoming screenings (paid Spider-Verse C1–C3 unchanged).'
+    );
+    switchDemoMode('ADMIN', 0);
+  }},
+  { at: 112000, id: 'a5_next_showtime', run: () => {
+    flowState.movieId = 'dune2';
+    flowState.seats = new Set(['B3', 'B4']);
+    flowState.format = 'IMAX';
+    flowState.addCombo = false;
+    flowState.lockFlash = 'Evening 1.15× active for Dune 19:30 (Spider-Verse C1–C3 stay ✓ Booked)';
     switchDemoMode('CUSTOMER', 1);
   }}
 ];
 
 function ensureStateForChapter(actIdx) {
-  if (actIdx === 0) {
-    flowState = createInitialFlowState();
-    return;
-  }
   flowState = createInitialFlowState();
+  if (actIdx === 0) return;
+
   flowState.movieId = 'spiderverse';
   flowState.seats = new Set(['C1', 'C2', 'C3']);
-  flowState.format = actIdx >= 2 ? 'IMAX' : 'STANDARD';
+  flowState.format = 'STANDARD';
   flowState.addCombo = true;
   flowState.idempotencyKey = nextIdempotencyKey('spiderverse');
+
   if (actIdx >= 3) {
     flowState.paymentMethod = 'WALLET';
     executeCheckout(false);
+  }
+  if (actIdx >= 4 && flowState.ticket) {
+    flowState.ticket.scanned = true;
+    const split = calculateIntegerSplit(flowState.ticket.totalCents, flowState.splitCount);
+    flowState.splitSettled = true;
+    flowState.walletBalanceCents += split.friendsOweCents;
+    flowState.ledger.unshift({
+      id: `TX-${Math.floor(9100 + Math.random() * 899)}`,
+      label: `SplitMoney Settlement (${flowState.splitCount - 1} friends)`,
+      amountCents: split.friendsOweCents,
+      type: 'CREDIT'
+    });
   }
 }
 
@@ -1288,12 +1320,36 @@ function renderAiStep(panel) {
   panel.innerHTML = `
     ${
       !flowState.remoteConfig.aiConciergeEnabled
-        ? `<div class="terminal-out" style="border-color:rgba(251,191,36,0.5);color:#fde68a;margin-bottom:10px;">Remote Config Notice: <code>ai_concierge_enabled=false</code> (toggled from Executive Admin View). Direct Seat Selection remains open in Step 2.</div>`
+        ? `<div class="terminal-out" style="border-color:rgba(251,191,36,0.5);color:#fde68a;margin-bottom:8px;">Remote Config Notice: <code>ai_concierge_enabled=false</code> (toggled from Manager View). Direct Seat Selection remains open in Step 2.</div>`
         : ''
     }
+    <div class="persona-strip">
+      <span>🎟️ <strong>Signed in: Patron Member</strong> <span class="muted">· Instant Booking + Split Enabled</span></span>
+      <span>CineCash Balance: <strong class="ok">${fmtCents(flowState.walletBalanceCents)}</strong></span>
+    </div>
+    <div class="now-playing-grid">
+      ${MOVIES.map((m) => {
+        const bookedCount = flowState.bookedSeatsByMovie?.[m.id]?.size || 0;
+        const unitNow = fmtCents(Math.round(m.basePrice * 100 * flowState.remoteConfig.surgeMultiplier));
+        return `
+          <button class="movie-select-card ${flowState.movieId === m.id ? 'active' : ''}" id="movie-card-${
+          m.id
+        }" data-movie="${m.id}">
+            <div style="font-weight:700;font-size:0.78rem;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${
+              m.title
+            }</div>
+            <div class="muted" style="font-size:0.7rem;margin-top:2px;">${m.time} · ${m.auditorium}</div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-top:4px;font-size:0.7rem;">
+              <span class="ok">From ${unitNow}</span>
+              ${bookedCount > 0 ? `<span class="tag">${bookedCount} Booked</span>` : `<span class="muted">Open</span>`}
+            </div>
+          </button>
+        `;
+      }).join('')}
+    </div>
     <div class="prompt-input-head">
-      <span style="font-size:0.78rem;font-weight:700;color:var(--violet-light);">1. Pick a Specific Cinema Question or Type Your Own</span>
-      ${flowState.isTyping ? '<span class="typing-live-pill">TYPING...</span>' : `<span class="muted" style="font-family:var(--font-mono);font-size:0.7rem;">${active.latencyLine}</span>`}
+      <span style="font-size:0.76rem;font-weight:700;color:var(--violet-light);">Ask AI Concierge or Pick a Sample Query</span>
+      ${flowState.isTyping ? '<span class="typing-live-pill">TYPING...</span>' : `<span class="muted" style="font-family:var(--font-mono);font-size:0.68rem;">${active.latencyLine}</span>`}
     </div>
     <div class="prompt-presets">
       ${Object.entries(AI_PRESETS)
@@ -1377,9 +1433,22 @@ function renderAiStep(panel) {
   panel.querySelectorAll('[data-movie]').forEach((btn) => {
     btn.addEventListener('click', () => {
       stopTypingAnimation();
-      flowState.movieId = btn.getAttribute('data-movie');
-      flowState.idempotencyKey = nextIdempotencyKey(flowState.movieId);
-      flowState.presetKey = 'recommend_imax';
+      const mId = btn.getAttribute('data-movie');
+      flowState.movieId = mId;
+      flowState.idempotencyKey = nextIdempotencyKey(mId);
+      if (mId === 'spiderverse') {
+        flowState.presetKey = 'recommend_squad';
+        flowState.seats = new Set(['C1', 'C2', 'C3']);
+        flowState.format = 'STANDARD';
+        flowState.addCombo = true;
+        flowState.recommendationReason = AI_PRESETS.recommend_squad.reason;
+      } else {
+        flowState.presetKey = 'recommend_imax';
+        flowState.seats = new Set(['B3', 'B4']);
+        flowState.format = 'IMAX';
+        flowState.addCombo = false;
+        flowState.recommendationReason = AI_PRESETS.recommend_imax.reason;
+      }
       flowState.customPrompt = '';
       renderScene(0);
     });
@@ -1415,16 +1484,20 @@ function renderAiStep(panel) {
 /* STEP 2: Seat Selection -> Redirect to Checkout */
 function renderBookingStep(panel) {
   const order = calculateOrder();
+  const bookedSet = flowState.bookedSeatsByMovie?.[flowState.movieId] || new Set();
+  const alreadyPaid = isCurrentOrderPaid();
   const rows = ['A', 'B', 'C'];
   const seatsHtml = rows
     .flatMap((r) =>
       [1, 2, 3, 4, 5, 6].map((c) => {
         const id = `${r}${c}`;
+        const bookedByUser = bookedSet.has(id);
         const occupied = OCCUPIED_SEATS.has(id);
-        const selected = flowState.seats.has(id);
-        return `<button class="seat ${occupied ? 'occupied' : ''} ${selected ? 'selected' : ''}" data-seat="${id}" ${
-          occupied ? 'disabled' : ''
-        }>${id}</button>`;
+        const selected = !bookedByUser && flowState.seats.has(id);
+        const cls = bookedByUser ? 'booked' : occupied ? 'occupied' : selected ? 'selected' : '';
+        return `<button class="seat ${cls}" data-seat="${id}" ${occupied || bookedByUser ? 'disabled' : ''}>${
+          bookedByUser ? `✓${id}` : id
+        }</button>`;
       })
     )
     .join('');
@@ -1447,7 +1520,7 @@ function renderBookingStep(panel) {
           ${order.promoResults
             .map(
               (pr) => `
-              <div class="promo-item ${pr.applied ? 'applied' : !pr.active ? 'disabled' : ''}">
+              <div class="promo-item ${pr.applied ? 'applied' : !pr.active ? 'disabled' : ''}" id="promo-card-${pr.code}">
                 <div>
                   <code>${pr.code}</code> · <span class="muted">${pr.reason}</span>
                 </div>
@@ -1470,7 +1543,7 @@ function renderBookingStep(panel) {
             )
             .join('')}
         </div>
-        <label class="addon-toggle">
+        <label class="addon-toggle" id="addon-combo-label">
           <span>🍿 Add Gourmet Popcorn &amp; Soda Combo (+$12.50)</span>
           <input type="checkbox" id="toggle-combo" ${flowState.addCombo ? 'checked' : ''} />
         </label>
@@ -1500,12 +1573,16 @@ function renderBookingStep(panel) {
           )}</span></div>
         </div>
         <div class="flow-cta-row">
-          <button class="btn btn-outline btn-sm" id="btn-back-ai">← Ask AI Again</button>
-          <button class="btn btn-primary btn-sm" id="btn-to-checkout" ${
-            order.seatCount === 0 ? 'disabled' : ''
-          }>${
-    order.seatCount === 0 ? 'Select ≥1 Seat First' : `Proceed to Checkout (${fmtCents(order.totalCents)}) →`
-  }</button>
+          <button class="btn btn-outline btn-sm" id="btn-back-ai">← Back to Movies</button>
+          ${
+            alreadyPaid
+              ? `<button class="btn btn-primary btn-sm" id="btn-to-paid-qr">✓ Booked · View QR Pass →</button>`
+              : `<button class="btn btn-primary btn-sm" id="btn-to-checkout" ${
+                  order.seatCount === 0 ? 'disabled' : ''
+                }>${
+                  order.seatCount === 0 ? 'Select ≥1 Seat First' : `Proceed to Checkout (${fmtCents(order.totalCents)}) →`
+                }</button>`
+          }
         </div>
       </div>
     </div>
@@ -1543,10 +1620,17 @@ function renderBookingStep(panel) {
   });
 
   document.getElementById('btn-back-ai').addEventListener('click', () => goToStep(0));
-  document.getElementById('btn-to-checkout').addEventListener('click', () => {
-    flowState.paymentError = '';
-    goToStep(2);
-  });
+  const paidQrBtn = document.getElementById('btn-to-paid-qr');
+  if (paidQrBtn) {
+    paidQrBtn.addEventListener('click', () => goToStep(3));
+  }
+  const toCheckoutBtn = document.getElementById('btn-to-checkout');
+  if (toCheckoutBtn) {
+    toCheckoutBtn.addEventListener('click', () => {
+      flowState.paymentError = '';
+      goToStep(2);
+    });
+  }
 }
 
 /* STEP 3: Checkout & Payment -> Executes Transaction, AOP Idempotency, Saga & Outbox */
@@ -1664,6 +1748,9 @@ function executeCheckout(redirectToTicket = true) {
     scanned: false
   };
   flowState.paidFingerprint = getOrderFingerprint();
+  if (flowState.bookedSeatsByMovie?.[flowState.movieId]) {
+    flowState.seats.forEach((s) => flowState.bookedSeatsByMovie[flowState.movieId].add(s));
+  }
   flowState.lastIdempBanner = `Stored Idempotency-Key: ${flowState.idempotencyKey} -> HTTP 200 (0 replays yet)`;
   flowState.idempotencyReplays = 0;
   flowState.gateError = '';
@@ -2235,16 +2322,19 @@ function renderAdminConfigStep(panel) {
 
       <div class="receipt-box">
         <div style="font-weight:700;color:var(--violet-light);margin-bottom:10px;">
-          Live Impact on Customer Flow
+          Live Screening Impact &amp; System Safeguards
         </div>
-        <div class="receipt-row"><span>Public Hydration Endpoint</span><code>GET /api/v1/config</code></div>
-        <div class="receipt-row"><span>Redis Cache Eviction</span><span class="ok">@CacheEvict synced</span></div>
-        <div class="receipt-row"><span>Current Seat Basket (${order.seatCount} seats)</span><strong class="ok">${fmtCents(
-    order.totalCents
-  )}</strong></div>
-        <p class="muted" style="font-size:0.78rem;margin-top:8px;">
-          Switch back to <strong>🎟️ Customer View</strong> above to inspect your updated surge multiplier &amp; seat cap live in Step 2!
-        </p>
+        <div class="receipt-row"><span>Evening Showtime Preview</span><strong>Dune: Part Two (19:30)</strong></div>
+        <div class="receipt-row"><span>Dynamic Surge Multiplier</span><strong class="ok">${cfg.surgeMultiplier.toFixed(
+          2
+        )}×</strong></div>
+        <div class="receipt-row"><span>AI Prompt Firewall</span><span class="perm-pill allow">ACTIVE ✓</span></div>
+        <div class="receipt-row"><span>Card Gateway Breaker</span><span class="perm-pill allow">${
+          flowState.cbState
+        } ✓</span></div>
+        <div class="receipt-row"><span>Paid Orders Protected</span><span class="ok">${
+          flowState.ticket ? `${flowState.ticket.passId} (${flowState.ticket.seats}) Locked` : 'All Ledgers Balanced'
+        }</span></div>
       </div>
     </div>
   `;
@@ -2336,10 +2426,21 @@ function renderAdminPromosStep(panel) {
   });
 }
 
-/* ADMIN 03: Outbox Relay & Virtual Threads */
+/* ADMIN 03: Live Orders & Outbox Dispatch */
 function renderAdminOutboxStep(panel) {
+  const t = flowState.ticket;
   panel.innerHTML = `
     ${renderAdminRoleHeader(2)}
+    ${
+      t
+        ? `
+        <div class="persona-strip" style="margin-bottom:10px;">
+          <span>✅ <strong>Confirmed Patron Order:</strong> ${t.passId} · ${t.movie} (${t.time}) · Seats <strong>${t.seats} Booked</strong></span>
+          <strong class="ok">${fmtCents(t.totalCents)} Settled</strong>
+        </div>
+      `
+        : ''
+    }
     <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
       <span class="muted" style="font-size:0.8rem;">PostgreSQL <code>FOR UPDATE SKIP LOCKED</code> + Java 21 <code>Thread.ofVirtual()</code></span>
       <button class="btn btn-primary btn-sm" id="btn-relay-batch">⚡ Enqueue &amp; Relay Batch</button>

@@ -15,7 +15,7 @@
     href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="./styles.css?v=15" />
+  <link rel="stylesheet" href="./styles.css?v=16" />
 </head>
 <body>
   <header class="topbar">
@@ -223,18 +223,18 @@
       <div class="container">
         <div class="section-header">
           <div>
-            <div class="section-kicker">End-to-End Interactive Flow · Dual Role Mode</div>
-            <h2 class="section-title">CineMind Live Booking, Idempotency &amp; Admin Control Plane</h2>
+            <div class="section-kicker">End-to-End Product Walkthrough · Customer &amp; Operator Views</div>
+            <h2 class="section-title">CineMind Live Booking, Mobile Pass, Split &amp; Theater Ops</h2>
             <div class="section-sub">
-              Switch between <strong>🎬 80s Guided Demo Reel</strong> (hands-off 5-Act engineering tour with chapters &amp; narration) and <strong>🛠️ Interactive Sandbox</strong> (Customer Flow + Executive Admin RBAC control plane).
+              Watch a complete real-world journey: browse <strong>Now Playing</strong> movies &amp; book with AI → select seats &amp; snacks with auto-applied <code>SQUAD3</code> promo → instant checkout → scan QR at theater gate → split with friends → review live order &amp; evening surge in <strong>Theater Manager View</strong>.
             </div>
           </div>
           <div class="role-toggle-group" role="tablist" aria-label="Demo Perspective Toggle">
             <button class="format-pill active" id="mode-customer-btn" data-demo-mode="CUSTOMER" role="tab" aria-selected="true">
-              🎟️ Customer View
+              🎟️ Customer Experience
             </button>
             <button class="format-pill" id="mode-admin-btn" data-demo-mode="ADMIN" role="tab" aria-selected="false">
-              🛡️ Executive Admin View
+              📊 Theater Manager
             </button>
           </div>
         </div>
@@ -252,7 +252,7 @@
                 <button class="notif-pill-btn" id="btn-notif-bell" title="Simulated Outbox SSE Notifications">
                   🔔 <span id="notif-unread-count">0</span>
                 </button>
-                <span class="reel-clock" id="reel-clock"><span class="dot-pulse" style="width:7px;height:7px;margin-right:4px;"></span>00:00 / 01:20</span>
+                <span class="reel-clock" id="reel-clock"><span class="dot-pulse" style="width:7px;height:7px;margin-right:4px;"></span>00:00 / 02:00</span>
                 <button class="btn btn-outline btn-sm" id="btn-focus">⛶ Focus Mode</button>
               </div>
             </div>
@@ -624,6 +624,6 @@
     </div>
   </footer>
 
-  <script src="./app.js?v=15"></script>
+  <script src="./app.js?v=16"></script>
 </body>
 </html>

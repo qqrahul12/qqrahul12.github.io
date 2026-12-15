@@ -1699,6 +1699,51 @@ footer {
   font-size: 0.78rem;
 }
 
+.now-playing-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.movie-select-card {
+  text-align: left;
+  padding: 9px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--border-strong);
+  background: #10131e;
+  color: var(--text);
+  cursor: pointer;
+  font-family: inherit;
+  transition: border-color 0.14s ease, background 0.14s ease;
+}
+
+.movie-select-card.active {
+  border-color: var(--violet-light);
+  background: rgba(124, 58, 237, 0.16);
+}
+
+.persona-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 7px 10px;
+  border-radius: 9px;
+  background: rgba(16, 185, 129, 0.08);
+  border: 1px solid rgba(52, 211, 153, 0.28);
+  font-size: 0.75rem;
+  margin-bottom: 10px;
+}
+
+.seat.booked {
+  background: rgba(16, 185, 129, 0.16);
+  border-color: rgba(52, 211, 153, 0.55);
+  color: #34d399;
+  cursor: not-allowed;
+}
+
 .muted { color: var(--text-muted); }
 .ok { color: #34d399; }
 .warn { color: #fbbf24; }
@@ -1718,7 +1763,8 @@ footer {
   .exp-grid,
   .tradeoff-grid,
   .pay-methods,
-  .ticket-meta {
+  .ticket-meta,
+  .now-playing-grid {
     grid-template-columns: 1fr;
   }
   .dag-grid {
