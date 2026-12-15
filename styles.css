@@ -353,7 +353,7 @@ section {
 }
 
 section[id] {
-  scroll-margin-top: 84px;
+  scroll-margin-top: 96px;
 }
 
 .section-header {
@@ -536,6 +536,7 @@ section[id] {
   background: rgba(16, 185, 129, 0.12);
   color: #34d399;
   border: 1px solid rgba(16, 185, 129, 0.25);
+  white-space: nowrap;
 }
 
 .stage-panel {
@@ -1456,6 +1457,9 @@ footer {
 .err { color: #fb7185; }
 
 @media (max-width: 960px) {
+  section[id] {
+    scroll-margin-top: 118px;
+  }
   .hero-grid,
   .reel-body,
   .booking-layout,

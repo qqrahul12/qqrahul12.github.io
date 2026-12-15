@@ -279,8 +279,8 @@ let hasAutoTypedInline = false;
 
 let flowState = createInitialFlowState();
 
-function nextIdempotencyKey() {
-  return `idem-${Math.random().toString(36).slice(2, 10)}`;
+function nextIdempotencyKey(movieId = flowState?.movieId || 'order') {
+  return `idem-${movieId}-${Math.random().toString(36).slice(2, 8)}`;
 }
 
 function createInitialFlowState() {
@@ -773,7 +773,10 @@ function applyPresetRecommendation(presetKey) {
   if (!p) return;
   flowState.presetKey = presetKey;
   flowState.customPrompt = '';
-  if (p.movieId) flowState.movieId = p.movieId;
+  if (p.movieId) {
+    flowState.movieId = p.movieId;
+    flowState.idempotencyKey = nextIdempotencyKey(p.movieId);
+  }
   if (p.seats) flowState.seats = new Set(p.seats);
   if (p.format) flowState.format = p.format;
   if (typeof p.addCombo === 'boolean') flowState.addCombo = p.addCombo;
@@ -1116,6 +1119,7 @@ function renderAiStep(panel) {
     btn.addEventListener('click', () => {
       stopTypingAnimation();
       flowState.movieId = btn.getAttribute('data-movie');
+      flowState.idempotencyKey = nextIdempotencyKey(flowState.movieId);
       flowState.presetKey = 'recommend_imax';
       flowState.customPrompt = '';
       renderScene(0);
