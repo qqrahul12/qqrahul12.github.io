@@ -15,7 +15,7 @@
     href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="./styles.css?v=9" />
+  <link rel="stylesheet" href="./styles.css?v=10" />
 </head>
 <body>
   <header class="topbar">
@@ -137,7 +137,7 @@
               rel="noopener noreferrer"
               style="display:block;"
             >
-              <div class="metric-val">59 ↗</div>
+              <div class="metric-val">70 ↗</div>
               <div class="metric-label">E2E Test Checks (test-suite.mjs)</div>
             </a>
           </div>
@@ -223,11 +223,19 @@
       <div class="container">
         <div class="section-header">
           <div>
-            <div class="section-kicker">End-to-End Interactive Flow</div>
-            <h2 class="section-title">CineMind Live Booking &amp; Payment Flow</h2>
+            <div class="section-kicker">End-to-End Interactive Flow · Dual Role Mode</div>
+            <h2 class="section-title">CineMind Live Booking, Idempotency &amp; Admin Control Plane</h2>
             <p class="section-sub">
-              Ask the AI Concierge a real cinema question (watch it type live, pass security filters, and recommend exact seats), then walk through <strong>Seats</strong> → <strong>Checkout</strong> → <strong>My Ticket</strong> → <strong>Wallet &amp; SplitMoney</strong>.
+              Switch between <strong>Customer Flow</strong> (AI Concierge → Seats &amp; AST Promos → <code>@IdempotentPayment</code> Checkout → Ticket &amp; Notifications → Wallet Split) and <strong>Executive Admin View</strong> (Remote Config Bridge, AST Promo Studio &amp; Outbox Relay).
             </p>
+          </div>
+          <div class="role-toggle-group" role="tablist" aria-label="Demo Perspective Toggle">
+            <button class="format-pill active" id="mode-customer-btn" data-demo-mode="CUSTOMER" role="tab" aria-selected="true">
+              🎟️ Customer View
+            </button>
+            <button class="format-pill" id="mode-admin-btn" data-demo-mode="ADMIN" role="tab" aria-selected="false">
+              🛡️ Executive Admin View
+            </button>
           </div>
         </div>
 
@@ -241,6 +249,9 @@
               </div>
               <div class="reel-url" id="reel-url">CineMind Flow • Step 1: /chat</div>
               <div class="reel-controls">
+                <button class="notif-pill-btn" id="btn-notif-bell" title="Simulated Outbox SSE Notifications">
+                  🔔 <span id="notif-unread-count">0</span>
+                </button>
                 <button class="btn btn-outline btn-sm" id="btn-prev">← Prev</button>
                 <button class="btn btn-primary btn-sm" id="btn-autoplay">▶ Auto-Play</button>
                 <button class="btn btn-outline btn-sm" id="btn-next">Next →</button>
@@ -312,20 +323,20 @@
           </div>
           <div class="arch-card">
             <h3>3. Spring Boot 3.3 Core</h3>
-            <p>Java 21 domain services, <code>PricingEngine</code> strategies, <code>OrderProcessingTemplate</code> checkouts, and MCP JSON-RPC 2.0.</p>
+            <p>Java 21 Virtual Threads, <code>PricingEngine</code> strategies, AST Promo Resolver, <code>@IdempotentPayment</code> AOP, and MCP JSON-RPC 2.0.</p>
             <div class="tag-list">
               <span class="tag">Spring AI 1.0</span>
               <span class="tag">Resilience4j</span>
-              <span class="tag">WebSockets</span>
+              <span class="tag">AOP Idempotency</span>
             </div>
           </div>
           <div class="arch-card">
-            <h3>4. SSOT Data &amp; AI</h3>
-            <p>Transactional PostgreSQL ledger (zero dual-write), Redisson distributed locks, SHA-256 semantic cache, Gemini + Groq LPU.</p>
+            <h3>4. SSOT Data &amp; Outbox</h3>
+            <p>Transactional PostgreSQL ledger + <code>FOR UPDATE SKIP LOCKED</code> Outbox relay, Redisson locks, Remote Config Bridge, and Gemini + Groq LPU.</p>
             <div class="tag-list">
-              <span class="tag">@Transactional</span>
-              <span class="tag">Redisson</span>
-              <span class="tag">768-dim RAG</span>
+              <span class="tag">SKIP LOCKED</span>
+              <span class="tag">Virtual Threads</span>
+              <span class="tag">Redis SET NX</span>
             </div>
           </div>
         </div>
@@ -352,12 +363,91 @@
       <div class="container">
         <div class="section-header">
           <div>
-            <div class="section-kicker">Engineering Portfolio</div>
-            <h2 class="section-title">Featured Modules &amp; Microservices</h2>
+            <div class="section-kicker">Open-Source Engineering Portfolio</div>
+            <h2 class="section-title">Featured Repositories &amp; Integrated Microservices</h2>
             <p class="section-sub">
-              13 Maven modules and 21 system-design deep dives grouped by domain. Every card links directly to source code.
+              Three production-grade GitHub repositories unified cleanly inside CineMind, plus 13 Maven modules and 21 system-design guides.
             </p>
           </div>
+        </div>
+
+        <div class="featured-repos-grid" id="featured-repos-grid">
+          <article class="project-card featured-repo-card">
+            <div>
+              <div class="project-top">
+                <span class="project-name">system-design-and-backend-craft</span>
+                <span class="project-cat">Flagship Monorepo</span>
+              </div>
+              <p class="project-desc">
+                CineMind full-stack AI Cinema OS (Java 21 / Spring Boot 3.3 / Next.js 14) uniting 13 Maven modules, Remote Config Bridge, AST Promo Engine, Spring AI RAG/MCP, and 70 E2E checks.
+              </p>
+            </div>
+            <div>
+              <div class="tag-list">
+                <span class="tag">Java 21</span>
+                <span class="tag">Spring Boot 3.3</span>
+                <span class="tag">Next.js 14</span>
+                <span class="tag">PostgreSQL + Redis</span>
+              </div>
+              <a class="project-link" href="https://github.com/qqrahul12/system-design-and-backend-craft" target="_blank" rel="noopener noreferrer">
+                Explore Flagship Repo ↗
+              </a>
+            </div>
+          </article>
+
+          <article class="project-card featured-repo-card">
+            <div>
+              <div class="project-top">
+                <span class="project-name">multi-tenant-notification-service</span>
+                <span class="project-cat">Standalone + Integrated</span>
+              </div>
+              <p class="project-desc">
+                Reliable multi-tenant notification engine using PostgreSQL <code>FOR UPDATE SKIP LOCKED</code> outbox polling, Java 21 Virtual Threads, and Redis <code>SET NX</code> dedup—integrated live into CineMind’s SSE &amp; Outbox Relay.
+              </p>
+            </div>
+            <div>
+              <div class="tag-list">
+                <span class="tag">SKIP LOCKED</span>
+                <span class="tag">Virtual Threads</span>
+                <span class="tag">SSE Outbox</span>
+              </div>
+              <div style="display:flex;gap:14px;flex-wrap:wrap;">
+                <a class="project-link" href="https://github.com/qqrahul12/multi-tenant-notification-service" target="_blank" rel="noopener noreferrer">
+                  Standalone Repo ↗
+                </a>
+                <a class="project-link" href="https://github.com/qqrahul12/system-design-and-backend-craft/blob/master/ai-assistant-service/src/main/java/com/skills/ai/outbox/OutboxRelayWorker.java" target="_blank" rel="noopener noreferrer">
+                  OutboxRelayWorker.java ↗
+                </a>
+              </div>
+            </div>
+          </article>
+
+          <article class="project-card featured-repo-card">
+            <div>
+              <div class="project-top">
+                <span class="project-name">fintech-engine</span>
+                <span class="project-cat">Standalone + Integrated</span>
+              </div>
+              <p class="project-desc">
+                Transactional fintech settlement &amp; double-entry wallet ledger implementing AOP <code>@IdempotentPayment</code> deduplication and Saga compensation—powering CineCash and SplitMoney inside CineMind.
+              </p>
+            </div>
+            <div>
+              <div class="tag-list">
+                <span class="tag">@IdempotentPayment</span>
+                <span class="tag">Double-Entry</span>
+                <span class="tag">Saga Rollback</span>
+              </div>
+              <div style="display:flex;gap:14px;flex-wrap:wrap;">
+                <a class="project-link" href="https://github.com/qqrahul12/fintech-engine" target="_blank" rel="noopener noreferrer">
+                  Standalone Repo ↗
+                </a>
+                <a class="project-link" href="https://github.com/qqrahul12/system-design-and-backend-craft/blob/master/ai-assistant-service/src/main/java/com/skills/ai/idempotency/IdempotentPaymentAspect.java" target="_blank" rel="noopener noreferrer">
+                  IdempotentPaymentAspect.java ↗
+                </a>
+              </div>
+            </div>
+          </article>
         </div>
 
         <div class="filter-bar">
@@ -441,6 +531,63 @@
               Inspect Chain Package ↗
             </a>
           </div>
+          <div class="project-card">
+            <div>
+              <div class="project-top">
+                <span class="project-name">Interpreter / AST Promos</span>
+                <span class="project-cat">Rules &amp; Stacking</span>
+              </div>
+              <p class="project-desc">
+                <code>PromoAstRuleEngine</code> evaluates JSON AST discount predicates (<code>SEAT_COUNT</code>, <code>FORMAT</code>, <code>FIRST_TIME_USER</code>) via strategy beans while <code>PromoStackingResolver</code> enforces exclusive vs. stackable precedence.
+              </p>
+            </div>
+            <a
+              class="project-link"
+              href="https://github.com/qqrahul12/system-design-and-backend-craft/blob/master/ai-assistant-service/src/main/java/com/skills/ai/promo/PromoAstRuleEngine.java"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Inspect PromoAstRuleEngine.java ↗
+            </a>
+          </div>
+          <div class="project-card">
+            <div>
+              <div class="project-top">
+                <span class="project-name">AOP &amp; Outbox Relay</span>
+                <span class="project-cat">Reliability</span>
+              </div>
+              <p class="project-desc">
+                <code>@IdempotentPayment</code> (<code>IdempotentPaymentAspect</code>) deduplicates concurrent checkouts via PostgreSQL locks, while <code>OutboxRelayWorker</code> dispatches events over Java 21 Virtual Threads + Redis <code>SET NX</code>.
+              </p>
+            </div>
+            <a
+              class="project-link"
+              href="https://github.com/qqrahul12/system-design-and-backend-craft/blob/master/ai-assistant-service/src/main/java/com/skills/ai/outbox/OutboxRelayWorker.java"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Inspect OutboxRelayWorker.java ↗
+            </a>
+          </div>
+          <div class="project-card">
+            <div>
+              <div class="project-top">
+                <span class="project-name">Remote Config &amp; RBAC</span>
+                <span class="project-cat">Control Plane</span>
+              </div>
+              <p class="project-desc">
+                <code>RemoteConfigController</code> enforces public read hydration vs. <code>ADMIN_ACCESS</code> mutations with validation and Redis cache eviction for live surge multipliers and AI feature flags.
+              </p>
+            </div>
+            <a
+              class="project-link"
+              href="https://github.com/qqrahul12/system-design-and-backend-craft/blob/master/ai-assistant-service/src/main/java/com/skills/ai/remoteconfig/RemoteConfigController.java"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Inspect RemoteConfigController.java ↗
+            </a>
+          </div>
         </div>
       </div>
     </section>
@@ -465,6 +612,6 @@
     </div>
   </footer>
 
-  <script src="./app.js?v=9"></script>
+  <script src="./app.js?v=10"></script>
 </body>
 </html>
