@@ -951,9 +951,6 @@ section[id] {
   font-size: 0.72rem;
 }
 
-.chapter-pills {
-  width: 100%;
-
 .reel-clock {
   display: inline-flex;
   align-items: center;
@@ -972,6 +969,7 @@ section[id] {
 .chapter-pills {
   display: flex;
   align-items: center;
+  width: 100%;
   gap: 5px;
   overflow-x: auto;
   scrollbar-width: none;
