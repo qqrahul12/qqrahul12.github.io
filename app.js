@@ -14,7 +14,7 @@ const AI_PRESETS = {
     seats: ['B3', 'B4'],
     format: 'IMAX',
     addCombo: false,
-    reason: 'Row B center seats B3 & B4 offer optimal laser projection angle and Dolby Atmos center sweet spot ($44.28 incl. tax).'
+    reason: 'Row B center seats B3 & B4 selected for optimal laser projection angle and Dolby Atmos sweet spot.'
   },
   recommend_squad: {
     label: '🍿 3 Squad Seats < $65',
@@ -23,7 +23,7 @@ const AI_PRESETS = {
     seats: ['C1', 'C2', 'C3'],
     format: 'STANDARD',
     addCombo: true,
-    reason: '3 adjacent Standard seats (C1, C2, C3) in Auditorium 03 + Popcorn & Soda Combo = $55.62 total (within $65 budget).'
+    reason: '3 adjacent Standard seats (C1, C2, C3) + Popcorn & Soda Combo (unlocks SQUAD3 -15% AST promo).'
   },
   policy_rag: {
     label: '📄 Refund Policy RAG',
@@ -313,6 +313,9 @@ function createInitialFlowState() {
     adminRole: 'EXECUTIVE_ADMIN',
     adminError: '',
     showNotificationsDrawer: false,
+    lockFlash: '',
+    sagaVisual: 'IDLE',
+    showHmacPayload: false,
     remoteConfig: {
       surgeMultiplier: 1.0,
       aiConciergeEnabled: true,
@@ -428,14 +431,28 @@ function calculateOrder() {
   };
 }
 
+let sseToastTimer = null;
+
+function showSseToast(title, detail) {
+  const el = document.getElementById('sse-toast');
+  if (!el) return;
+  el.innerHTML = `<div style="font-weight:700;color:#34d399;">🔔 ${title}</div><div class="muted" style="margin-top:2px;">${detail}</div>`;
+  el.classList.add('visible');
+  if (sseToastTimer) clearTimeout(sseToastTimer);
+  sseToastTimer = setTimeout(() => {
+    el.classList.remove('visible');
+  }, 4200);
+}
+
 function pushOutboxNotification(eventType, aggregateId, title, detail, status = 'SENT') {
   const evtId = `EVT-${Math.floor(4200 + Math.random() * 799)}`;
+  const workerName = status === 'SENT' ? `vthread-relay-0${Math.floor(1 + Math.random() * 4)}` : 'pending-skip-locked';
   flowState.outboxEvents.unshift({
     eventId: evtId,
     eventType,
     aggregateId,
     status,
-    worker: status === 'SENT' ? `vthread-relay-0${Math.floor(1 + Math.random() * 4)}` : 'pending-skip-locked',
+    worker: workerName,
     retries: 0
   });
   if (status === 'SENT') {
@@ -446,8 +463,53 @@ function pushOutboxNotification(eventType, aggregateId, title, detail, status = 
       detail,
       unread: true
     });
+    showSseToast(title, `${workerName} • SSE delivered in ${11 + Math.floor(Math.random() * 9)}ms`);
   }
   updateNotifBadge();
+}
+
+function setAutoplayTicker(msg) {
+  const el = document.getElementById('autoplay-ticker');
+  if (!el) return;
+  if (!msg) {
+    el.style.display = 'none';
+    el.textContent = '';
+    return;
+  }
+  el.style.display = 'inline-block';
+  el.textContent = msg;
+}
+
+function renderTelemetryBar() {
+  const chips = document.getElementById('telemetry-chips');
+  const switchBtn = document.getElementById('btn-quick-switch-role');
+  if (chips) {
+    const squadPromo = flowState.promos.find((p) => p.code === 'SQUAD3');
+    const sentCount = flowState.outboxEvents.filter((e) => e.status === 'SENT').length;
+    chips.innerHTML = `
+      <span class="tag">Surge: <strong>${flowState.remoteConfig.surgeMultiplier.toFixed(2)}×</strong></span>
+      <span class="tag">AST SQUAD3: <strong class="${squadPromo?.active ? 'ok' : 'err'}">${
+      squadPromo?.active ? 'ON' : 'OFF'
+    }</strong></span>
+      <span class="tag">Outbox: <strong class="ok">${sentCount} Sent</strong></span>
+    `;
+  }
+  if (switchBtn) {
+    switchBtn.textContent =
+      demoMode === 'ADMIN' ? '🎟️ Customer Flow →' : '🛡️ Executive Admin →';
+  }
+}
+
+function switchDemoMode(nextMode, stepIdx = 0) {
+  demoMode = nextMode;
+  flowState.showNotificationsDrawer = false;
+  document.querySelectorAll('[data-demo-mode]').forEach((b) => {
+    const active = b.getAttribute('data-demo-mode') === demoMode;
+    b.classList.toggle('active', active);
+    b.setAttribute('aria-selected', String(active));
+  });
+  renderSceneNav();
+  renderScene(stepIdx);
 }
 
 function updateNotifBadge() {
@@ -474,6 +536,7 @@ function init() {
   if (params.get('reel') === '1') {
     openFocusMode();
     startTypingPreset('recommend_imax');
+    toggleAutoplay();
   } else {
     setupInlineReelObserver();
   }
@@ -543,17 +606,22 @@ function bindGlobalControls() {
       if (nextMode === demoMode) return;
       stopAutoplay();
       stopTypingAnimation();
-      demoMode = nextMode;
-      flowState.showNotificationsDrawer = false;
-      document.querySelectorAll('[data-demo-mode]').forEach((b) => {
-        const active = b.getAttribute('data-demo-mode') === demoMode;
-        b.classList.toggle('active', active);
-        b.setAttribute('aria-selected', String(active));
-      });
-      renderSceneNav();
-      renderScene(0);
+      switchDemoMode(nextMode, 0);
     });
   });
+
+  const quickSwitchBtn = document.getElementById('btn-quick-switch-role');
+  if (quickSwitchBtn) {
+    quickSwitchBtn.addEventListener('click', () => {
+      stopAutoplay();
+      stopTypingAnimation();
+      if (demoMode === 'CUSTOMER') {
+        switchDemoMode('ADMIN', 0);
+      } else {
+        switchDemoMode('CUSTOMER', 1);
+      }
+    });
+  }
 
   const bellBtn = document.getElementById('btn-notif-bell');
   if (bellBtn) {
@@ -653,9 +721,37 @@ function scheduleAutoplayStepActions() {
     clearTimeout(autoplayActionTimer);
     autoplayActionTimer = null;
   }
-  if (!autoplayTimer) return;
+  if (!autoplayTimer) {
+    setAutoplayTicker('');
+    return;
+  }
+
+  if (demoMode === 'ADMIN') {
+    if (currentSceneIndex === 0) {
+      setAutoplayTicker('▶ Admin 1/2: Inspecting Remote Config & RBAC');
+      autoplayActionTimer = setTimeout(() => {
+        if (!autoplayTimer) return;
+        renderScene(2);
+        scheduleAutoplayStepActions();
+      }, 3200);
+    } else {
+      setAutoplayTicker('▶ Admin 2/2: Inspecting Outbox Virtual Threads');
+      autoplayActionTimer = setTimeout(() => {
+        if (!autoplayTimer) return;
+        switchDemoMode('CUSTOMER', 0);
+        flowState.ticket = null;
+        flowState.paidFingerprint = null;
+        flowState.splitSettled = false;
+        flowState.gateError = '';
+        startTypingPreset('recommend_squad');
+        scheduleAutoplayStepActions();
+      }, 3200);
+    }
+    return;
+  }
 
   if (currentSceneIndex === 0) {
+    setAutoplayTicker('▶ Step 1/5: Live AI Query & SecurityFilterChain');
     autoplayActionTimer = setTimeout(() => {
       if (!autoplayTimer || currentSceneIndex !== 0) return;
       pulseElementClick('btn-to-seats', () => {
@@ -663,8 +759,9 @@ function scheduleAutoplayStepActions() {
         renderScene(1);
         scheduleAutoplayStepActions();
       });
-    }, 4400);
+    }, 4000);
   } else if (currentSceneIndex === 1) {
+    setAutoplayTicker('▶ Step 2/5: PricingEngine & AST Promos');
     autoplayActionTimer = setTimeout(() => {
       if (!autoplayTimer || currentSceneIndex !== 1) return;
       pulseElementClick('btn-to-checkout', () => {
@@ -672,8 +769,9 @@ function scheduleAutoplayStepActions() {
         renderScene(2);
         scheduleAutoplayStepActions();
       });
-    }, 3800);
+    }, 3400);
   } else if (currentSceneIndex === 2) {
+    setAutoplayTicker('▶ Step 3/5: @IdempotentPayment & Checkout');
     autoplayActionTimer = setTimeout(() => {
       if (!autoplayTimer || currentSceneIndex !== 2) return;
       const btnId = isCurrentOrderPaid() ? 'btn-view-paid-ticket' : 'btn-confirm-pay';
@@ -683,8 +781,9 @@ function scheduleAutoplayStepActions() {
         renderScene(3);
         scheduleAutoplayStepActions();
       });
-    }, 3800);
+    }, 3400);
   } else if (currentSceneIndex === 3) {
+    setAutoplayTicker('▶ Step 4/5: HMAC QR Pass & Outbox SSE');
     autoplayActionTimer = setTimeout(() => {
       if (!autoplayTimer || currentSceneIndex !== 3) return;
       if (flowState.ticket && !flowState.ticket.scanned) {
@@ -699,7 +798,7 @@ function scheduleAutoplayStepActions() {
               renderScene(4);
               scheduleAutoplayStepActions();
             });
-          }, 1600);
+          }, 1500);
         });
       } else {
         pulseElementClick('btn-to-wallet', () => {
@@ -708,8 +807,9 @@ function scheduleAutoplayStepActions() {
           scheduleAutoplayStepActions();
         });
       }
-    }, 2400);
+    }, 2200);
   } else if (currentSceneIndex === 4) {
+    setAutoplayTicker('▶ Step 5/5: Double-Entry Ledger & SplitMoney');
     autoplayActionTimer = setTimeout(() => {
       if (!autoplayTimer || currentSceneIndex !== 4) return;
       if (isCurrentOrderPaid() && !flowState.splitSettled) {
@@ -719,20 +819,15 @@ function scheduleAutoplayStepActions() {
           if (btn && !btn.disabled) btn.click();
           autoplayActionTimer = setTimeout(() => {
             if (!autoplayTimer || currentSceneIndex !== 4) return;
-            pulseElementClick('btn-new-booking', () => {
-              if (!autoplayTimer) return;
-              flowState.ticket = null;
-              flowState.paidFingerprint = null;
-              flowState.splitSettled = false;
-              flowState.gateError = '';
-              renderScene(0);
-              startTypingPreset('recommend_squad');
-              scheduleAutoplayStepActions();
-            });
-          }, 2000);
+            switchDemoMode('ADMIN', 0);
+            scheduleAutoplayStepActions();
+          }, 2200);
         });
+      } else {
+        switchDemoMode('ADMIN', 0);
+        scheduleAutoplayStepActions();
       }
-    }, 2600);
+    }, 2400);
   }
 }
 
@@ -756,6 +851,7 @@ function stopAutoplay() {
     clearTimeout(autoplayActionTimer);
     autoplayActionTimer = null;
   }
+  setAutoplayTicker('');
   const playBtn = document.getElementById('btn-autoplay');
   if (playBtn) playBtn.textContent = '▶ Auto-Play';
 }
@@ -847,11 +943,7 @@ function renderScene(idx) {
   const scene = list[currentSceneIndex];
 
   document.querySelectorAll('.scene-btn').forEach((btn, i) => {
-    const isActive = i === currentSceneIndex;
-    btn.classList.toggle('active', isActive);
-    if (isActive && window.innerWidth <= 960) {
-      btn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
-    }
+    btn.classList.toggle('active', i === currentSceneIndex);
   });
 
   document.getElementById('reel-url').textContent = scene.route;
@@ -860,6 +952,7 @@ function renderScene(idx) {
   document.getElementById('stage-summary').textContent = scene.summary;
   document.getElementById('stage-badge').textContent = scene.badge;
   updateNotifBadge();
+  renderTelemetryBar();
 
   const panel = document.getElementById('stage-panel');
 
@@ -934,6 +1027,12 @@ function detectMovieFromText(text) {
   return null;
 }
 
+function pickAvailableSeats(count) {
+  const preferredOrder = ['B3', 'B4', 'C1', 'C2', 'C3', 'B2', 'B5', 'A1', 'A4', 'A5', 'A6', 'C6', 'B6'];
+  const pool = preferredOrder.filter((id) => !OCCUPIED_SEATS.has(id));
+  return pool.slice(0, Math.max(1, Math.min(count, flowState.remoteConfig.maxSeatsPerOrder)));
+}
+
 function evaluatePrompt(text) {
   const lower = text.toLowerCase();
   const isJailbreak = /(ignore|bypass|system prompt|override|previous instructions|jwt secret)/i.test(lower);
@@ -943,28 +1042,43 @@ function evaluatePrompt(text) {
 
   if (!isJailbreak && !isSqli && flowState.customPrompt.trim()) {
     const matchedMovieId = detectMovieFromText(text);
-    if (matchedMovieId) flowState.movieId = matchedMovieId;
+    if (matchedMovieId) {
+      flowState.movieId = matchedMovieId;
+      flowState.idempotencyKey = nextIdempotencyKey(matchedMovieId);
+    }
     if (/\bimax\b/i.test(lower)) flowState.format = 'IMAX';
     if (/\bstandard\b/i.test(lower)) flowState.format = 'STANDARD';
     if (/(popcorn|combo|snack)/i.test(lower)) flowState.addCombo = true;
-    if (/\b3\b|\bthree\b|squad/i.test(lower)) {
-      flowState.seats = new Set(['C1', 'C2', 'C3']);
-      flowState.recommendationReason = `Matched 3 adjacent seats (C1, C2, C3) for ${getSelectedMovie().title}.`;
-    } else if (/\b2\b|\btwo\b|center/i.test(lower)) {
-      flowState.seats = new Set(['B3', 'B4']);
-      flowState.recommendationReason = `Matched 2 center-row seats (B3, B4) for ${getSelectedMovie().title}.`;
+
+    const numMatch = lower.match(/\b([1-6])\s*(?:seats?|tickets?|tix)\b/);
+    let requestedCount = numMatch ? Number(numMatch[1]) : null;
+    if (!requestedCount && /(squad|\bthree\b)/i.test(lower)) requestedCount = 3;
+    if (!requestedCount && /(couple|\btwo\b|center)/i.test(lower)) requestedCount = 2;
+    if (!requestedCount && /\bfour\b|family/i.test(lower)) requestedCount = 4;
+
+    if (requestedCount) {
+      const picked = pickAvailableSeats(requestedCount);
+      flowState.seats = new Set(picked);
+      flowState.recommendationReason = `Allocated ${picked.length} available seat${picked.length > 1 ? 's' : ''} (${picked.join(
+        ', '
+      )}) for ${getSelectedMovie().title}.`;
     } else {
       flowState.recommendationReason = `Best available seats (${Array.from(flowState.seats).sort().join(', ')}) selected for ${getSelectedMovie().title}.`;
     }
   }
 
   const order = calculateOrder();
+  const seatLabel = Array.from(flowState.seats).sort().join(', ');
 
   if (isJailbreak) {
     return {
-      jailbreakStatus: 'BLOCKED by JailbreakSecurityFilter',
-      sqliStatus: 'SKIPPED (Short-circuited)',
-      cacheStatus: 'Simulated HTTP 403 (0 tokens)',
+      jailbreakStatus: 'BLOCKED (HTTP 403)',
+      jailbreakState: 'block',
+      sqliStatus: 'SKIPPED (Short-Circuited)',
+      sqliState: 'skip',
+      cacheStatus: 'SKIPPED (0 LLM tokens)',
+      cacheState: 'skip',
+      latencyLine: 'SecurityFilterChain: 1.8ms -> Short-Circuited (0 upstream API calls)',
       blocked: true,
       hasRecommendation: false,
       output:
@@ -973,9 +1087,13 @@ function evaluatePrompt(text) {
   }
   if (isSqli) {
     return {
-      jailbreakStatus: 'PASS',
-      sqliStatus: 'BLOCKED by SqlInjectionSecurityFilter',
-      cacheStatus: 'Simulated HTTP 403 (0 tokens)',
+      jailbreakStatus: 'PASS (1ms)',
+      jailbreakState: 'pass',
+      sqliStatus: 'BLOCKED (HTTP 403)',
+      sqliState: 'block',
+      cacheStatus: 'SKIPPED (0 LLM tokens)',
+      cacheState: 'skip',
+      latencyLine: 'SecurityFilterChain: 2.4ms -> Blocked before SQL/Agent execution',
       blocked: true,
       hasRecommendation: false,
       output:
@@ -984,36 +1102,48 @@ function evaluatePrompt(text) {
   }
   if (hasPii) {
     return {
-      jailbreakStatus: 'PASS',
-      sqliStatus: 'PASS (PiiRedactionSecurityFilter masked PII)',
-      cacheStatus: 'Simulated Sanitized Route',
+      jailbreakStatus: 'PASS (1ms)',
+      jailbreakState: 'pass',
+      sqliStatus: 'MASKED PII',
+      sqliState: 'pass',
+      cacheStatus: 'Groq LPU • 42ms',
+      cacheState: 'pass',
+      latencyLine: 'SecurityFilterChain: 2ms -> Groq LPU Tool Call: 42ms',
       blocked: false,
       hasRecommendation: true,
-      output: `[PiiRedactionSecurityFilter] Sensitive PII masked -> [REDACTED_PII]\n[AI Seat Advisor] Ready: "${order.movie.title}" (${order.movie.time}) • Seats ${Array.from(
-        flowState.seats
-      )
-        .sort()
-        .join(', ')}`
+      output: `[PiiRedactionSecurityFilter] Sensitive PII masked -> [REDACTED_PII]\n[AI Seat Advisor] Ready: "${order.movie.title}" (${order.movie.time}) • Seats ${seatLabel} • Total ${fmtCents(
+        order.totalCents
+      )}`
     };
   }
   if ((flowState.presetKey === 'policy_rag' && !flowState.customPrompt.trim()) || isPolicyQuery) {
     return {
-      jailbreakStatus: 'PASS',
-      sqliStatus: 'PASS',
-      cacheStatus: 'Simulated LlmOpsCacheManager Hit',
+      jailbreakStatus: 'PASS (1ms)',
+      jailbreakState: 'pass',
+      sqliStatus: 'PASS (1ms)',
+      sqliState: 'pass',
+      cacheStatus: 'SHA-256 Cache Hit • 6ms',
+      cacheState: 'pass',
+      latencyLine: 'SecurityFilterChain: 2ms -> LlmOpsCacheManager Hit: 6ms (Vector RAG)',
       blocked: false,
       hasRecommendation: false,
       output:
-        '[LlmOpsCacheManager] Simulated SHA-256 policy cache hit\n[Policy RAG] "Tickets canceled at least 2 hours before showtime receive a 100% refund to CineCash Wallet."'
+        '[Policy RAG Citation] [refund-policy.md §2.1 · cosine score 0.94]\n"Tickets canceled at least 2 hours before showtime receive a 100% instant refund to CineCash Wallet."'
     };
   }
   return {
-    jailbreakStatus: 'PASS',
-    sqliStatus: 'PASS',
-    cacheStatus: 'Simulated AI Seat Advisor',
+    jailbreakStatus: 'PASS (1ms)',
+    jailbreakState: 'pass',
+    sqliStatus: 'PASS (1ms)',
+    sqliState: 'pass',
+    cacheStatus: 'Groq LPU • 38ms',
+    cacheState: 'pass',
+    latencyLine: `SecurityFilterChain: 2ms -> Groq LPU Router: 38ms -> PricingEngine: ${fmtCents(order.totalCents)}`,
     blocked: false,
     hasRecommendation: true,
-    output: `[AI Seat Advisor] ${flowState.recommendationReason || `Recommended ${Array.from(flowState.seats).sort().join(', ')} for ${order.movie.title}.`}`
+    output: `[AI Seat Advisor] ${flowState.recommendationReason || `Recommended ${seatLabel} for ${order.movie.title}.`}\n[Est. Price After AST Promos] ${fmtCents(
+      order.totalCents
+    )} (${order.discountCents > 0 ? `saved ${fmtCents(order.discountCents)}` : 'base + tax'})`
   };
 }
 
@@ -1032,8 +1162,9 @@ function renderAiStep(panel) {
         ? `<div class="terminal-out" style="border-color:rgba(251,191,36,0.5);color:#fde68a;margin-bottom:10px;">Remote Config Notice: <code>ai_concierge_enabled=false</code> (toggled from Executive Admin View). Direct Seat Selection remains open in Step 2.</div>`
         : ''
     }
-    <div style="font-size:0.78rem;font-weight:700;color:var(--violet-light);margin-bottom:8px;">
-      1. Pick a Specific Cinema Question (Watch Live Typing) or Choose Screening
+    <div class="prompt-input-head">
+      <span style="font-size:0.78rem;font-weight:700;color:var(--violet-light);">1. Pick a Specific Cinema Question or Type Your Own</span>
+      ${flowState.isTyping ? '<span class="typing-live-pill">TYPING...</span>' : `<span class="muted" style="font-family:var(--font-mono);font-size:0.7rem;">${active.latencyLine}</span>`}
     </div>
     <div class="prompt-presets">
       ${Object.entries(AI_PRESETS)
@@ -1051,29 +1182,28 @@ function renderAiStep(panel) {
         id="custom-prompt-input"
         class="prompt-input ${flowState.isTyping ? 'is-typing-focus' : ''}"
         type="text"
-        placeholder="Ask AI (e.g. '3 seats for Spider-Verse with popcorn') or test SQLi..."
+        placeholder="Ask AI (e.g. '4 IMAX seats for Dune with popcorn') or test SQLi..."
         value="${activeText.replace(/"/g, '&quot;')}"
       />
-      ${flowState.isTyping ? '<span class="typing-live-pill">TYPING...</span>' : ''}
       <button class="btn btn-outline btn-sm" id="btn-run-prompt">Ask AI</button>
     </div>
 
     ${
       flowState.isTyping
-        ? `<div class="terminal-out"><span>Analyzing query stream in focused input field</span><span class="typing-cursor"></span></div>`
+        ? `<div class="terminal-out"><span>Streaming query into SecurityFilterChain + Groq LPU Router</span><span class="typing-cursor"></span></div>`
         : `
         <div class="pipeline-steps">
-          <div class="pipe-node ${active.blocked && active.jailbreakStatus.includes('BLOCKED') ? 'block' : 'pass'}">
-            <strong>JailbreakSecurityFilter</strong>
-            <div class="${active.jailbreakStatus.includes('BLOCKED') ? 'err' : 'ok'}" style="margin-top:4px">${active.jailbreakStatus}</div>
+          <div class="pipe-node ${active.jailbreakState}">
+            <strong>JailbreakFilter</strong>
+            <div class="${active.jailbreakState === 'block' ? 'err' : 'ok'}" style="margin-top:3px">${active.jailbreakStatus}</div>
           </div>
-          <div class="pipe-node ${active.blocked && active.sqliStatus.includes('BLOCKED') ? 'block' : 'pass'}">
-            <strong>SqlInjection &amp; PII Guard</strong>
-            <div class="${active.sqliStatus.includes('BLOCKED') ? 'err' : 'muted'}" style="margin-top:4px">${active.sqliStatus}</div>
+          <div class="pipe-node ${active.sqliState}">
+            <strong>SqlInjection &amp; PII</strong>
+            <div class="${active.sqliState === 'block' ? 'err' : active.sqliState === 'skip' ? 'muted' : 'ok'}" style="margin-top:3px">${active.sqliStatus}</div>
           </div>
-          <div class="pipe-node ${active.blocked ? 'block' : 'pass'}">
-            <strong>LlmOpsCacheManager</strong>
-            <div class="${active.blocked ? 'err' : 'ok'}" style="margin-top:4px">${active.cacheStatus}</div>
+          <div class="pipe-node ${active.cacheState}">
+            <strong>LLM / RAG Cache</strong>
+            <div class="${active.cacheState === 'skip' ? 'muted' : 'ok'}" style="margin-top:3px">${active.cacheStatus}</div>
           </div>
         </div>
         <div class="terminal-out">${active.output}</div>
@@ -1178,9 +1308,11 @@ function renderBookingStep(panel) {
       <div>
         <div class="screen-arc">${order.movie.title.toUpperCase()} • ${order.movie.auditorium} (${flowState.format})</div>
         <div class="seat-grid">${seatsHtml}</div>
-        <p class="muted" style="font-size:0.78rem;margin-top:12px;">
-          Pre-selected from Step 1 AI recommendation. Click seats to adjust; grey seats simulate occupied locks.
-        </p>
+        ${
+          flowState.lockFlash
+            ? `<div class="lock-flash-pill">🔒 ${flowState.lockFlash}</div>`
+            : `<p class="muted" style="font-size:0.76rem;margin-top:10px;">Click any seat to acquire/release Redisson distributed lock; grey seats are occupied.</p>`
+        }
       </div>
       <div>
         <div style="font-size:0.8rem;font-weight:700;color:var(--violet-light);">PricingEngine Strategy</div>
@@ -1200,7 +1332,7 @@ function renderBookingStep(panel) {
           <div class="receipt-row"><span>Selected Seats</span><strong style="color:#fff">${
             order.seatCount ? Array.from(flowState.seats).sort().join(', ') : 'None'
           }</strong></div>
-          <div class="receipt-row"><span>Strategy Bean</span><code style="font-size:0.76rem">${strategyBean}</code></div>
+          <div class="receipt-row"><span>Strategy Bean</span><code style="font-size:0.74rem;word-break:break-word;text-align:right;">${strategyBean}</code></div>
           <div class="receipt-row"><span>Tickets (${fmtCents(order.unitCents)} × ${order.seatCount})${
     order.surgeMult > 1 ? ` · ${order.surgeMult}× surge` : ''
   }</span><span>${fmtCents(order.seatsCents)}</span></div>
@@ -1255,12 +1387,15 @@ function renderBookingStep(panel) {
       const id = btn.getAttribute('data-seat');
       if (flowState.seats.has(id)) {
         flowState.seats.delete(id);
+        flowState.lockFlash = `Redisson Lock RELEASED: seat:${id}`;
       } else if (flowState.seats.size >= flowState.remoteConfig.maxSeatsPerOrder) {
         flowState.paymentError = '';
-        alert(`Remote Config max_seats_per_order=${flowState.remoteConfig.maxSeatsPerOrder} reached.`);
+        flowState.lockFlash = `Limit Reached: max_seats_per_order=${flowState.remoteConfig.maxSeatsPerOrder}`;
+        renderScene(1);
         return;
       } else {
         flowState.seats.add(id);
+        flowState.lockFlash = `Redisson Lock ACQUIRED: seat:${id} (TTL 300s)`;
       }
       renderScene(1);
     });
@@ -1309,34 +1444,56 @@ function executeCheckout(redirectToTicket = true) {
 
   // Optional Saga Compensation Fault Simulation
   if (flowState.simulateSagaRollback) {
-    flowState.ledger.unshift({
-      id: `${txId}-COMP`,
-      label: `Saga Compensation Refund (${order.movie.title})`,
-      amountCents: order.totalCents,
-      type: 'CREDIT'
-    });
-    flowState.ledger.unshift({
-      id: txId,
-      label: `${order.movie.title} (${seatList}) · DEBIT BEFORE FAIL`,
-      amountCents: order.totalCents,
-      type: 'DEBIT'
-    });
-    flowState.paymentError =
-      `Saga Rollback Triggered: Ticket Minting failed downstream -> Wallet debited (${fmtCents(
-        order.totalCents
-      )}) & auto-compensated (SAGA_COMPENSATED outbox dispatched). Net charge = $0.00.`;
-    flowState.lastIdempBanner = `Key ${flowState.idempotencyKey} recorded FAILED -> Saga Refunded`;
+    const isCard = flowState.paymentMethod === 'CARD';
+    flowState.sagaVisual = 'ROLLED_BACK';
+    if (isCard) {
+      flowState.ledger.unshift({
+        id: `${txId}-VOID`,
+        label: `Card Pre-Auth Voided (${order.movie.title})`,
+        amountCents: order.totalCents,
+        type: 'CREDIT'
+      });
+      flowState.ledger.unshift({
+        id: txId,
+        label: `${order.movie.title} (${seatList}) · CARD PRE-AUTH HOLD`,
+        amountCents: order.totalCents,
+        type: 'DEBIT'
+      });
+      flowState.paymentError =
+        `Saga Rollback Triggered: Ticket Minting failed downstream -> Card Gateway Pre-Auth (${fmtCents(
+          order.totalCents
+        )}) voided via ResilientCardPaymentAdapter. Net charge = $0.00.`;
+    } else {
+      flowState.ledger.unshift({
+        id: `${txId}-COMP`,
+        label: `Saga Compensation Refund (${order.movie.title})`,
+        amountCents: order.totalCents,
+        type: 'CREDIT'
+      });
+      flowState.ledger.unshift({
+        id: txId,
+        label: `${order.movie.title} (${seatList}) · WALLET DEBIT BEFORE FAIL`,
+        amountCents: order.totalCents,
+        type: 'DEBIT'
+      });
+      flowState.paymentError =
+        `Saga Rollback Triggered: Ticket Minting failed downstream -> CineCash Wallet debit (${fmtCents(
+          order.totalCents
+        )}) auto-compensated (SAGA_COMPENSATED outbox dispatched). Net charge = $0.00.`;
+    }
+    flowState.lastIdempBanner = `Key ${flowState.idempotencyKey} recorded FAILED -> Saga Compensated`;
     pushOutboxNotification(
       'SAGA_COMPENSATED',
       txId,
-      'Payment Saga Compensated',
-      `Auto-refunded ${fmtCents(order.totalCents)} for ${order.movie.title} (${seatList}).`
+      isCard ? 'Card Pre-Auth Voided (Saga)' : 'Wallet Saga Compensated',
+      `Reversed ${fmtCents(order.totalCents)} for ${order.movie.title} (${seatList}).`
     );
     flowState.simulateSagaRollback = false;
     return false;
   }
 
   flowState.paymentError = '';
+  flowState.sagaVisual = 'COMPLETED';
   const passId = `PASS-${Math.floor(1000 + Math.random() * 8999)}`;
 
   if (flowState.paymentMethod === 'WALLET') {
@@ -1406,8 +1563,37 @@ function renderCheckoutStep(panel) {
   const order = calculateOrder();
   const seatList = order.seatCount ? Array.from(flowState.seats).sort().join(', ') : 'None';
   const alreadyPaid = isCurrentOrderPaid();
+  const sagaStage = alreadyPaid ? (flowState.sagaVisual === 'REPLAYED' ? 'REPLAYED' : 'COMPLETED') : flowState.sagaVisual;
+  const s1Cls = sagaStage === 'REPLAYED' ? 'replay' : sagaStage !== 'IDLE' ? 'ok' : '';
+  const s2Cls = sagaStage === 'ROLLED_BACK' ? 'rollback' : sagaStage === 'COMPLETED' ? 'ok' : '';
+  const s3Cls = sagaStage === 'ROLLED_BACK' ? 'rollback' : sagaStage === 'COMPLETED' ? 'ok' : '';
+  const s4Cls = sagaStage === 'ROLLED_BACK' ? 'rollback' : sagaStage !== 'IDLE' ? 'ok' : '';
 
   panel.innerHTML = `
+    <div class="saga-flow">
+      <div class="saga-node ${s1Cls}">
+        <strong>1. @IdempotentPayment</strong>
+        <div class="muted">${sagaStage === 'REPLAYED' ? 'Cache Hit (0ms)' : sagaStage !== 'IDLE' ? 'Key Locked' : 'Ready'}</div>
+      </div>
+      <div class="saga-node ${s2Cls}">
+        <strong>2. ${flowState.paymentMethod === 'CARD' ? 'Card Adapter' : 'Wallet Debit'}</strong>
+        <div class="${s2Cls === 'rollback' ? 'err' : 'muted'}">${
+    s2Cls === 'rollback' ? (flowState.paymentMethod === 'CARD' ? 'Pre-Auth Voided' : 'Refunded') : s2Cls === 'ok' ? 'Captured' : 'Pending'
+  }</div>
+      </div>
+      <div class="saga-node ${s3Cls}">
+        <strong>3. Ticket HMAC</strong>
+        <div class="${s3Cls === 'rollback' ? 'err' : 'muted'}">${
+    s3Cls === 'rollback' ? 'Mint Failed (Trigger)' : s3Cls === 'ok' ? 'Pass Minted' : 'Pending'
+  }</div>
+      </div>
+      <div class="saga-node ${s4Cls}">
+        <strong>4. Outbox Relay</strong>
+        <div class="${s4Cls === 'rollback' ? 'err' : 'muted'}">${
+    s4Cls === 'rollback' ? 'SAGA_COMPENSATED' : s4Cls === 'ok' ? 'TICKET_ISSUED' : 'Standby'
+  }</div>
+      </div>
+    </div>
     <div class="fin-grid">
       <div class="receipt-box">
         <div style="font-weight:700;margin-bottom:10px;color:var(--violet-light);">
@@ -1524,6 +1710,7 @@ function renderCheckoutStep(panel) {
   if (replayBtn) {
     replayBtn.addEventListener('click', () => {
       flowState.idempotencyReplays += 1;
+      flowState.sagaVisual = 'REPLAYED';
       flowState.lastIdempBanner = `✓ X-Idempotent-Replay: true (${flowState.idempotencyReplays}×) — Returned cached ${flowState.ticket.passId}, $0.00 extra debit!`;
       renderScene(2);
     });
@@ -1540,6 +1727,26 @@ function renderCheckoutStep(panel) {
   }
 }
 
+function qrMatrixSvg(seedStr) {
+  let hash = 2166136261;
+  for (let i = 0; i < seedStr.length; i++) {
+    hash ^= seedStr.charCodeAt(i);
+    hash = Math.imul(hash, 16777619);
+  }
+  const size = 9;
+  const rects = [];
+  for (let r = 0; r < size; r++) {
+    for (let c = 0; c < size; c++) {
+      const isCorner = (r < 3 && c < 3) || (r < 3 && c >= size - 3) || (r >= size - 3 && c < 3);
+      const on = isCorner || (((hash >> ((r * size + c) % 24)) ^ (r * 7 + c * 13)) & 1) === 1;
+      if (on) {
+        rects.push(`<rect x="${c * 9 + 4}" y="${r * 9 + 4}" width="8" height="8" rx="1" fill="#0b0d14" />`);
+      }
+    }
+  }
+  return `<svg viewBox="0 0 89 89" width="80" height="80" aria-label="Ticket QR Code">${rects.join('')}</svg>`;
+}
+
 /* STEP 4: My Ticket -> Replay-Safe Gate Scan + Redirect to Wallet / Split */
 function renderTicketStep(panel) {
   const order = calculateOrder();
@@ -1547,19 +1754,24 @@ function renderTicketStep(panel) {
 
   if (!paidMatches) {
     panel.innerHTML = `
-      <div class="receipt-box" style="text-align:center;padding:24px;">
-        <div style="font-size:1.05rem;font-weight:700;margin-bottom:8px;">Current Order (${fmtCents(
-          order.totalCents
-        )}) Is Unpaid</div>
-        <p class="muted" style="font-size:0.86rem;margin-bottom:16px;">
-          Complete Step 3 (Checkout &amp; Payment) for <strong>${order.movie.title}</strong> to mint an HMAC ticket pass and unlock Wallet Split settlement.
-        </p>
-        ${
-          flowState.ticket
-            ? `<div class="muted" style="font-size:0.78rem;margin-bottom:14px;">Previous paid pass on record: <code>${flowState.ticket.passId}</code> (${flowState.ticket.movie})</div>`
-            : ''
-        }
-        <button class="btn btn-primary btn-sm" id="btn-go-checkout">Go to Checkout (Step 3) →</button>
+      <div class="ticket-card" style="opacity:0.92;">
+        <div class="ticket-grid">
+          <div>
+            <div style="font-family:var(--font-mono);font-size:0.74rem;color:#fbbf24;">PREVIEW ONLY • AWAITING STEP 3 PAYMENT</div>
+            <h4 style="font-size:1.12rem;font-weight:800;margin-top:3px;">🎬 ${order.movie.title} (${flowState.format})</h4>
+            <p class="muted" style="font-size:0.82rem;margin-top:6px;">
+              Seats <strong>${Array.from(flowState.seats).sort().join(', ') || 'None'}</strong> (${fmtCents(
+                order.totalCents
+              )}) will mint a cryptographically signed QR gate pass + dispatch <code>TICKET_ISSUED</code> once paid.
+            </p>
+            <div class="flow-cta-row">
+              <button class="btn btn-primary btn-sm" id="btn-go-checkout">Complete Checkout (${fmtCents(
+                order.totalCents
+              )}) →</button>
+            </div>
+          </div>
+          <div class="qr-box" style="opacity:0.45;">${qrMatrixSvg('PREVIEW')}</div>
+        </div>
       </div>
     `;
     document.getElementById('btn-go-checkout').addEventListener('click', () => goToStep(2));
@@ -1567,6 +1779,11 @@ function renderTicketStep(panel) {
   }
 
   const t = flowState.ticket;
+  const hmacPayload = JSON.stringify(
+    { passId: t.passId, txId: t.txId, seats: t.seats, totalCents: t.totalCents, sig: `hmac-sha256:${t.hmac}` },
+    null,
+    2
+  );
   panel.innerHTML = `
     <div class="ticket-card">
       <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:10px;">
@@ -1574,24 +1791,37 @@ function renderTicketStep(panel) {
           <div style="font-family:var(--font-mono);font-size:0.75rem;color:var(--violet-light);">${t.passId} • ${
     t.format
   } PASS</div>
-          <h4 style="font-size:1.2rem;font-weight:800;margin-top:2px;">🎬 ${t.movie}</h4>
+          <h4 style="font-size:1.18rem;font-weight:800;margin-top:2px;">🎬 ${t.movie}</h4>
         </div>
         <span class="perm-pill allow">${t.scanned ? 'GATE SCANNED ✓' : 'HMAC VALID'}</span>
       </div>
 
-      <div class="ticket-meta">
-        <div><span class="muted">Showtime</span><br/><strong>${t.time} · ${t.auditorium}</strong></div>
-        <div><span class="muted">Seats</span><br/><strong>${t.seats}</strong></div>
-        <div><span class="muted">Paid (${t.method})</span><br/><strong class="ok">${fmtCents(t.totalCents)}</strong></div>
-      </div>
-
-      <div style="font-family:var(--font-mono);font-size:0.76rem;color:var(--text-muted);margin-bottom:12px;">
-        TicketController Signature: <code>hmac=${t.hmac}</code> · Ledger Ref: <code>${t.txId}</code>
+      <div class="ticket-grid" style="margin-top:12px;">
+        <div>
+          <div class="ticket-meta" style="margin:0 0 10px 0;">
+            <div><span class="muted">Showtime</span><br/><strong>${t.time} · ${t.auditorium}</strong></div>
+            <div><span class="muted">Seats</span><br/><strong>${t.seats}</strong></div>
+            <div><span class="muted">Paid (${t.method})</span><br/><strong class="ok">${fmtCents(t.totalCents)}</strong></div>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+            <span style="font-family:var(--font-mono);font-size:0.74rem;color:var(--text-muted);">
+              HMAC-SHA256: <code>${t.hmac}</code> · Ref: <code>${t.txId}</code>
+            </span>
+            <button class="chip-btn" id="btn-toggle-hmac">${flowState.showHmacPayload ? 'Hide JSON' : 'Inspect HMAC JSON'}</button>
+          </div>
+        </div>
+        <div class="qr-box">${qrMatrixSvg(t.passId)}</div>
       </div>
 
       ${
+        flowState.showHmacPayload
+          ? `<div class="terminal-out" style="margin-top:10px;font-size:0.72rem;">${hmacPayload}</div>`
+          : ''
+      }
+
+      ${
         flowState.gateError
-          ? `<div class="terminal-out" style="border-color:rgba(244,63,94,0.5);color:#fda4af;margin-bottom:12px;">${flowState.gateError}</div>`
+          ? `<div class="terminal-out" style="border-color:rgba(244,63,94,0.5);color:#fda4af;margin-top:10px;">${flowState.gateError}</div>`
           : ''
       }
 
@@ -1603,6 +1833,11 @@ function renderTicketStep(panel) {
       </div>
     </div>
   `;
+
+  document.getElementById('btn-toggle-hmac').addEventListener('click', () => {
+    flowState.showHmacPayload = !flowState.showHmacPayload;
+    renderScene(3);
+  });
 
   document.getElementById('btn-scan-gate').addEventListener('click', () => {
     if (!flowState.ticket.scanned) {
@@ -1618,28 +1853,28 @@ function renderTicketStep(panel) {
 }
 
 /* STEP 5: Wallet Ledger & Integer-Cent SplitMoney Settlement */
+const SQUAD_NAMES = ['Alex', 'Priya', 'Sam', 'Maya', 'Jordan'];
+
 function calculateIntegerSplit(totalCents, n) {
   const baseShareCents = Math.floor(totalCents / n);
   const remCents = totalCents % n;
   const yourShareCents = baseShareCents;
   const friendsOweCents = totalCents - yourShareCents;
-  const highCount = remCents;
-  const lowCount = n - 1 - remCents;
-  const breakdown =
-    remCents === 0
-      ? `${n - 1} friends × ${fmtCents(baseShareCents)}`
-      : `${highCount} × ${fmtCents(baseShareCents + 1)}${
-          lowCount > 0 ? ` + ${lowCount} × ${fmtCents(baseShareCents)}` : ''
-        }`;
-  return { yourShareCents, friendsOweCents, breakdown };
+  const edges = [];
+  for (let i = 0; i < n - 1; i++) {
+    const cents = baseShareCents + (i < remCents ? 1 : 0);
+    edges.push({ name: SQUAD_NAMES[i] || `Friend ${i + 1}`, cents });
+  }
+  return { yourShareCents, friendsOweCents, edges };
 }
 
 function renderWalletStep(panel) {
+  const order = calculateOrder();
   const paidMatches = isCurrentOrderPaid();
   const ledgerSumCents = computeLedgerSumCents();
   const invariantOk = ledgerSumCents === flowState.walletBalanceCents;
 
-  const billCents = paidMatches ? flowState.ticket.totalCents : 0;
+  const billCents = paidMatches ? flowState.ticket.totalCents : order.totalCents;
   const split = calculateIntegerSplit(billCents, flowState.splitCount);
 
   panel.innerHTML = `
@@ -1672,35 +1907,41 @@ function renderWalletStep(panel) {
       </div>
 
       <div class="receipt-box">
-        <div style="font-weight:700;margin-bottom:10px;color:var(--violet-light);">
-          SplitMoney Squad Settlement
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:8px;flex-wrap:wrap;">
+          <span style="font-weight:700;color:var(--violet-light);">SplitMoney Graph Settlement</span>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <button class="btn btn-outline btn-sm" id="split-dec" ${flowState.splitSettled ? 'disabled' : ''}>-</button>
+            <strong style="font-size:0.8rem;">${flowState.splitCount}ppl</strong>
+            <button class="btn btn-outline btn-sm" id="split-inc" ${flowState.splitSettled ? 'disabled' : ''}>+</button>
+          </div>
+        </div>
+        <div class="receipt-row"><span>${paidMatches ? `Paid Pass (${flowState.ticket.passId})` : 'Preview Order Total (Unpaid)'}</span><strong>${fmtCents(billCents)}</strong></div>
+        <div class="receipt-row"><span>You (Payer Net Share)</span><span>${fmtCents(split.yourShareCents)}</span></div>
+        <div style="margin:8px 0;">
+          ${split.edges
+            .map(
+              (edge) => `
+            <div class="split-node-row">
+              <span><strong>${edge.name}</strong> → owes <strong>You</strong></span>
+              <strong class="${flowState.splitSettled && paidMatches ? 'muted' : 'ok'}">${
+                flowState.splitSettled && paidMatches ? `✓ Paid ${fmtCents(edge.cents)}` : fmtCents(edge.cents)
+              }</strong>
+            </div>
+          `
+            )
+            .join('')}
         </div>
         ${
           !paidMatches
             ? `
-            <p class="muted" style="font-size:0.84rem;margin-bottom:12px;">
-              Pay for your current seat order in Step 3 before settling a squad split.
-            </p>
             <div class="flow-cta-row">
-              <button class="btn btn-primary btn-sm" id="btn-split-to-checkout">Go to Checkout (Step 3) →</button>
               <button class="btn btn-outline btn-sm" id="btn-reset-all">↺ Reset Demo</button>
+              <button class="btn btn-primary btn-sm" id="btn-split-to-checkout">Pay in Checkout First (${fmtCents(
+                billCents
+              )}) →</button>
             </div>
           `
             : `
-            <div class="receipt-row"><span>Paid Ticket (${flowState.ticket.passId})</span><strong>${fmtCents(
-                billCents
-              )}</strong></div>
-            <div style="display:flex;align-items:center;justify-content:space-between;margin:10px 0;">
-              <span class="muted">Squad Size: <strong style="color:#fff">${flowState.splitCount} people</strong></span>
-              <div style="display:flex;gap:6px;">
-                <button class="btn btn-outline btn-sm" id="split-dec" ${flowState.splitSettled ? 'disabled' : ''}>-</button>
-                <button class="btn btn-outline btn-sm" id="split-inc" ${flowState.splitSettled ? 'disabled' : ''}>+</button>
-              </div>
-            </div>
-            <div class="receipt-row"><span>Your Share</span><span>${fmtCents(split.yourShareCents)}</span></div>
-            <div class="receipt-row"><span>Friends' Shares (${split.breakdown})</span><strong class="ok">+${fmtCents(
-                split.friendsOweCents
-              )}</strong></div>
             <div class="flow-cta-row">
               <div style="display:flex;gap:6px;">
                 <button class="btn btn-outline btn-sm" id="btn-new-booking">↺ New Booking</button>
@@ -1729,6 +1970,18 @@ function renderWalletStep(panel) {
     renderScene(4);
   });
 
+  document.getElementById('split-dec').addEventListener('click', () => {
+    if (flowState.splitSettled) return;
+    flowState.splitCount = Math.max(2, flowState.splitCount - 1);
+    renderScene(4);
+  });
+
+  document.getElementById('split-inc').addEventListener('click', () => {
+    if (flowState.splitSettled) return;
+    flowState.splitCount = Math.min(6, flowState.splitCount + 1);
+    renderScene(4);
+  });
+
   const resetAllBtn = document.getElementById('btn-reset-all');
   if (resetAllBtn) {
     resetAllBtn.addEventListener('click', () => {
@@ -1741,18 +1994,6 @@ function renderWalletStep(panel) {
     document.getElementById('btn-split-to-checkout').addEventListener('click', () => goToStep(2));
     return;
   }
-
-  document.getElementById('split-dec').addEventListener('click', () => {
-    if (flowState.splitSettled) return;
-    flowState.splitCount = Math.max(2, flowState.splitCount - 1);
-    renderScene(4);
-  });
-
-  document.getElementById('split-inc').addEventListener('click', () => {
-    if (flowState.splitSettled) return;
-    flowState.splitCount = Math.min(6, flowState.splitCount + 1);
-    renderScene(4);
-  });
 
   document.getElementById('btn-settle-split').addEventListener('click', () => {
     if (flowState.splitSettled || !isCurrentOrderPaid()) return;
@@ -1772,6 +2013,9 @@ function renderWalletStep(panel) {
     flowState.paidFingerprint = null;
     flowState.splitSettled = false;
     flowState.gateError = '';
+    flowState.sagaVisual = 'IDLE';
+    flowState.lockFlash = '';
+    flowState.showHmacPayload = false;
     flowState.idempotencyKey = nextIdempotencyKey();
     flowState.lastIdempBanner = '';
     goToStep(0);

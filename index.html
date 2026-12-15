@@ -15,7 +15,7 @@
     href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="./styles.css?v=11" />
+  <link rel="stylesheet" href="./styles.css?v=12" />
 </head>
 <body>
   <header class="topbar">
@@ -262,6 +262,16 @@
             <div class="reel-progress-track">
               <div class="reel-progress-fill" id="reel-progress"></div>
             </div>
+
+            <div class="reel-telemetry-bar" id="reel-telemetry-bar">
+              <div class="telemetry-chips" id="telemetry-chips"></div>
+              <div class="telemetry-actions">
+                <span class="autoplay-ticker" id="autoplay-ticker" style="display:none;"></span>
+                <button class="chip-btn" id="btn-quick-switch-role" style="padding:4px 9px;font-size:0.72rem;">🛡️ Inspect in Admin →</button>
+              </div>
+            </div>
+
+            <div class="sse-toast" id="sse-toast" role="status" aria-live="polite"></div>
 
             <div class="reel-body">
               <div class="reel-sidebar" id="reel-sidebar"></div>
@@ -612,6 +622,6 @@
     </div>
   </footer>
 
-  <script src="./app.js?v=11"></script>
+  <script src="./app.js?v=12"></script>
 </body>
 </html>
