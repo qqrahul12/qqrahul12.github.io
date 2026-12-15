@@ -940,19 +940,129 @@ section[id] {
   border-radius: 999px;
 }
 
+.reel-chapters-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 16px;
+  background: #0d0f18;
+  border-bottom: 1px solid var(--border);
+  font-size: 0.72rem;
+}
+
+.chapters-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  flex: 1;
+}
+
+.reel-clock {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #fff;
+  background: rgba(124, 58, 237, 0.24);
+  border: 1px solid rgba(167, 139, 250, 0.4);
+  padding: 3px 8px;
+  border-radius: 6px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.chapter-pills {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.chapter-pills::-webkit-scrollbar {
+  display: none;
+}
+
+.chapter-pill {
+  padding: 4px 8px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--text-muted);
+  font-size: 0.7rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  font-family: inherit;
+  transition: all 0.14s ease;
+}
+
+.chapter-pill:hover {
+  border-color: var(--violet-light);
+  color: #fff;
+}
+
+.chapter-pill.active {
+  background: rgba(124, 58, 237, 0.26);
+  border-color: var(--violet-light);
+  color: #fff;
+}
+
+.chapter-pill.done {
+  border-color: rgba(52, 211, 153, 0.35);
+  color: #34d399;
+}
+
+.mode-pill {
+  padding: 4px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--text);
+  font-size: 0.71rem;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  font-family: inherit;
+  flex-shrink: 0;
+}
+
+.mode-pill.is-reel {
+  border-color: rgba(167, 139, 250, 0.55);
+  background: rgba(124, 58, 237, 0.22);
+  color: #ede9fe;
+}
+
+.director-caption-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 13px;
+  border-radius: 9px;
+  background: linear-gradient(90deg, rgba(124, 58, 237, 0.18), rgba(16, 185, 129, 0.1));
+  border: 1px solid rgba(167, 139, 250, 0.42);
+  color: #f3e8ff;
+  font-size: 0.78rem;
+  line-height: 1.4;
+}
+
 .sse-toast {
   position: absolute;
-  top: 60px;
+  bottom: 14px;
   right: 16px;
+  top: auto;
   z-index: 30;
   max-width: min(340px, calc(100% - 32px));
-  padding: 10px 13px;
+  padding: 9px 12px;
   border-radius: 10px;
-  border: 1px solid rgba(52, 211, 153, 0.45);
-  background: rgba(12, 15, 24, 0.96);
-  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
-  font-size: 0.76rem;
+  border: 1px solid rgba(52, 211, 153, 0.5);
+  background: rgba(11, 14, 23, 0.96);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.65);
+  font-size: 0.75rem;
   display: none;
+  pointer-events: none;
 }
 
 .sse-toast.visible {
@@ -1642,18 +1752,34 @@ footer {
     border-right: none;
     border-bottom: 1px solid var(--border);
     flex-direction: row;
-    flex-wrap: wrap;
-    overflow-x: visible;
-    padding: 10px 12px;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding: 7px 10px;
     gap: 6px;
+  }
+  .reel-sidebar::-webkit-scrollbar {
+    display: none;
   }
   .scene-btn {
     min-width: 0;
-    flex: 1 1 auto;
-    padding: 7px 10px;
+    flex: 0 0 auto;
+    padding: 6px 10px;
+    white-space: nowrap;
   }
+  .scene-step,
   .scene-desc {
     display: none;
+  }
+  .scene-name {
+    font-size: 0.78rem;
+  }
+  .reel-telemetry-bar {
+    padding: 6px 10px;
+    gap: 6px;
+  }
+  .reel-chapters-bar {
+    padding: 6px 10px;
   }
   .saga-flow {
     grid-template-columns: repeat(2, minmax(0, 1fr));

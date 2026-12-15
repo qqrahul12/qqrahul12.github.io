@@ -15,7 +15,7 @@
     href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="./styles.css?v=12" />
+  <link rel="stylesheet" href="./styles.css?v=13" />
 </head>
 <body>
   <header class="topbar">
@@ -225,9 +225,9 @@
           <div>
             <div class="section-kicker">End-to-End Interactive Flow · Dual Role Mode</div>
             <h2 class="section-title">CineMind Live Booking, Idempotency &amp; Admin Control Plane</h2>
-            <p class="section-sub">
-              Switch between <strong>Customer Flow</strong> (AI Concierge → Seats &amp; AST Promos → <code>@IdempotentPayment</code> Checkout → Ticket &amp; Notifications → Wallet Split) and <strong>Executive Admin View</strong> (Remote Config Bridge, AST Promo Studio &amp; Outbox Relay).
-            </p>
+            <div class="section-sub">
+              Switch between <strong>🎬 80s Guided Demo Reel</strong> (hands-off 5-Act engineering tour with chapters &amp; narration) and <strong>🛠️ Interactive Sandbox</strong> (Customer Flow + Executive Admin RBAC control plane).
+            </div>
           </div>
           <div class="role-toggle-group" role="tablist" aria-label="Demo Perspective Toggle">
             <button class="format-pill active" id="mode-customer-btn" data-demo-mode="CUSTOMER" role="tab" aria-selected="true">
@@ -253,7 +253,7 @@
                   🔔 <span id="notif-unread-count">0</span>
                 </button>
                 <button class="btn btn-outline btn-sm" id="btn-prev">← Prev</button>
-                <button class="btn btn-primary btn-sm" id="btn-autoplay">▶ Auto-Play</button>
+                <button class="btn btn-primary btn-sm" id="btn-autoplay">▶ 80s Reel</button>
                 <button class="btn btn-outline btn-sm" id="btn-next">Next →</button>
                 <button class="btn btn-outline btn-sm" id="btn-focus">⛶ Focus Mode</button>
               </div>
@@ -263,11 +263,20 @@
               <div class="reel-progress-fill" id="reel-progress"></div>
             </div>
 
+            <div class="reel-chapters-bar" id="reel-chapters-bar">
+              <div class="chapters-left">
+                <span class="reel-clock" id="reel-clock">00:00 / 01:20</span>
+                <div class="chapter-pills" id="chapter-pills"></div>
+              </div>
+              <button class="mode-pill" id="btn-toggle-sandbox" title="Toggle between 80s Guided Reel and Interactive Sandbox">
+                🛠️ Sandbox Mode
+              </button>
+            </div>
+
             <div class="reel-telemetry-bar" id="reel-telemetry-bar">
               <div class="telemetry-chips" id="telemetry-chips"></div>
               <div class="telemetry-actions">
-                <span class="autoplay-ticker" id="autoplay-ticker" style="display:none;"></span>
-                <button class="chip-btn" id="btn-quick-switch-role" style="padding:4px 9px;font-size:0.72rem;">🛡️ Inspect in Admin →</button>
+                <button class="chip-btn" id="btn-quick-switch-role" style="padding:4px 9px;font-size:0.72rem;">🛡️ Executive Admin →</button>
               </div>
             </div>
 
@@ -278,12 +287,13 @@
               <div class="reel-stage">
                 <div class="stage-header">
                   <div>
-                    <h3 id="stage-title" style="font-size:1.25rem;font-weight:800;"></h3>
-                    <p id="stage-summary" class="muted" style="font-size:0.88rem;max-width:650px;margin-top:4px;"></p>
+                    <h3 id="stage-title" style="font-size:1.2rem;font-weight:800;"></h3>
+                    <p id="stage-summary" class="muted" style="font-size:0.84rem;max-width:650px;margin-top:3px;"></p>
                   </div>
                   <span class="stage-badge" id="stage-badge"></span>
                 </div>
                 <div class="stage-panel" id="stage-panel"></div>
+                <div class="director-caption-bar" id="director-caption" style="display:none;"></div>
               </div>
             </div>
           </div>
@@ -622,6 +632,6 @@
     </div>
   </footer>
 
-  <script src="./app.js?v=12"></script>
+  <script src="./app.js?v=13"></script>
 </body>
 </html>

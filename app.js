@@ -277,6 +277,50 @@ let typingTimer = null;
 let isFocusMode = false;
 let hasAutoTypedInline = false;
 
+const REEL_DURATION_MS = 80000;
+const REEL_ACTS = [
+  {
+    id: 'act1',
+    label: '00:00 Firewall & AI',
+    startMs: 0,
+    endMs: 18000,
+    caption: 'Act 1 (Security & AI): Pre-LLM SecurityFilterChain blocks adversarial SQLi in 1.8ms (0 tokens), then allocates 3 Squad IMAX seats via Groq LPU.'
+  },
+  {
+    id: 'act2',
+    label: '00:18 AST Pricing',
+    startMs: 18000,
+    endMs: 34000,
+    caption: 'Act 2 (Strategy & AST): Redisson locks C1–C3; PricingEngine swaps Strategy beans to IMAX while PromoAstRuleEngine stacks SQUAD3 (-15%) + IMAXVIP (-$4).'
+  },
+  {
+    id: 'act3',
+    label: '00:34 Saga & Idemp',
+    startMs: 34000,
+    endMs: 54000,
+    caption: 'Act 3 (Fault Tolerance): Resilience4j CB OPEN blocks card -> downstream fault triggers Card Pre-Auth Void ($0 net) -> Wallet settles & @IdempotentPayment dedups retries.'
+  },
+  {
+    id: 'act4',
+    label: '00:54 QR & Split',
+    startMs: 54000,
+    endMs: 68000,
+    caption: 'Act 4 (Outbox & SplitMoney): Virtual Threads deliver TICKET_ISSUED via SSE -> gate enforces 409 replay protection -> SplitMoney settles exact integer-cent squad shares.'
+  },
+  {
+    id: 'act5',
+    label: '01:08 Admin SSOT',
+    startMs: 68000,
+    endMs: 80000,
+    caption: 'Act 5 (RBAC & SSOT): PATRON mutation returns 403 -> EXECUTIVE_ADMIN activates 1.15× surge & inspects SKIP LOCKED Outbox -> Customer checkout updates live.'
+  }
+];
+
+let reelClockTimer = null;
+let reelElapsedMs = 0;
+let lastActTriggered = null;
+let firedCueIds = new Set();
+
 let flowState = createInitialFlowState();
 
 function nextIdempotencyKey(movieId = flowState?.movieId || 'order') {
@@ -526,17 +570,90 @@ function computeLedgerSumCents() {
   );
 }
 
+function formatMmSs(ms) {
+  const totalSec = Math.max(0, Math.min(Math.round(ms / 1000), Math.round(REEL_DURATION_MS / 1000)));
+  const m = String(Math.floor(totalSec / 60)).padStart(2, '0');
+  const s = String(totalSec % 60).padStart(2, '0');
+  return `${m}:${s}`;
+}
+
+function getCurrentActIndex(ms = reelElapsedMs) {
+  for (let i = REEL_ACTS.length - 1; i >= 0; i--) {
+    if (ms >= REEL_ACTS[i].startMs) return i;
+  }
+  return 0;
+}
+
+function renderChapterBar() {
+  const pillsWrap = document.getElementById('chapter-pills');
+  const clockEl = document.getElementById('reel-clock');
+  const modePill = document.getElementById('btn-toggle-sandbox');
+  const captionEl = document.getElementById('director-caption');
+  const progressEl = document.getElementById('reel-progress');
+
+  const activeActIdx = getCurrentActIndex(reelElapsedMs);
+  const act = REEL_ACTS[activeActIdx];
+
+  if (clockEl) {
+    clockEl.textContent = `${formatMmSs(reelElapsedMs)} / ${formatMmSs(REEL_DURATION_MS)}`;
+  }
+
+  if (pillsWrap) {
+    pillsWrap.innerHTML = REEL_ACTS.map((a, i) => {
+      const cls = i === activeActIdx && (autoplayTimer || reelElapsedMs > 0) ? 'active' : i < activeActIdx && reelElapsedMs > 0 ? 'done' : '';
+      return `<button class="chapter-pill ${cls}" data-chapter="${i}">${a.label}</button>`;
+    }).join('');
+    pillsWrap.querySelectorAll('[data-chapter]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        scrubToChapter(Number(btn.getAttribute('data-chapter')), true);
+      });
+    });
+  }
+
+  if (modePill) {
+    if (autoplayTimer) {
+      modePill.className = 'mode-pill is-reel';
+      modePill.textContent = '🎬 80s Guided Reel';
+    } else {
+      modePill.className = 'mode-pill';
+      modePill.textContent = '🛠️ Sandbox Mode';
+    }
+  }
+
+  if (captionEl) {
+    if (autoplayTimer || reelElapsedMs > 0) {
+      captionEl.style.display = 'flex';
+      const prefix = reelElapsedMs >= REEL_DURATION_MS ? '✓ Complete:' : '🎬';
+      captionEl.innerHTML = `<span><strong>${prefix}</strong> ${act.caption}</span>${
+        reelElapsedMs >= REEL_DURATION_MS
+          ? `<button class="chip-btn" id="btn-replay-80s" style="padding:3px 9px;font-size:0.72rem;white-space:nowrap;">↺ Replay 80s</button>`
+          : ''
+      }`;
+      const rbtn = document.getElementById('btn-replay-80s');
+      if (rbtn) {
+        rbtn.addEventListener('click', () => startGuidedReel(0));
+      }
+    } else {
+      captionEl.style.display = 'none';
+    }
+  }
+
+  if (progressEl && (autoplayTimer || reelElapsedMs > 0)) {
+    progressEl.style.width = `${Math.max(3, (reelElapsedMs / REEL_DURATION_MS) * 100)}%`;
+  }
+}
+
 function init() {
   renderSceneNav();
   renderScene(0);
   renderModules('all');
+  renderChapterBar();
   bindGlobalControls();
 
   const params = new URLSearchParams(window.location.search);
   if (params.get('reel') === '1') {
-    openFocusMode();
-    startTypingPreset('recommend_imax');
-    toggleAutoplay();
+    openFocusMode(true);
+    startGuidedReel(0);
   } else {
     setupInlineReelObserver();
   }
@@ -570,21 +687,27 @@ function bindGlobalControls() {
   focusBtn.addEventListener('click', toggleFocusMode);
 
   heroPlayBtn.addEventListener('click', () => {
-    if (demoMode !== 'CUSTOMER') {
-      demoMode = 'CUSTOMER';
-      document.querySelectorAll('[data-demo-mode]').forEach((b) => {
-        const active = b.getAttribute('data-demo-mode') === 'CUSTOMER';
-        b.classList.toggle('active', active);
-        b.setAttribute('aria-selected', String(active));
-      });
-      renderSceneNav();
-    }
-    flowState.showNotificationsDrawer = false;
-    openFocusMode();
-    if (currentSceneIndex !== 0) renderScene(0);
-    startTypingPreset('recommend_imax');
-    if (!autoplayTimer) toggleAutoplay();
+    openFocusMode(true);
+    startGuidedReel(0);
   });
+
+  const sandboxBtn = document.getElementById('btn-toggle-sandbox');
+  if (sandboxBtn) {
+    sandboxBtn.addEventListener('click', () => {
+      if (autoplayTimer) {
+        stopAutoplay();
+      } else {
+        startGuidedReel(reelElapsedMs >= REEL_DURATION_MS ? 0 : reelElapsedMs);
+      }
+    });
+  }
+
+  const stagePanel = document.getElementById('stage-panel');
+  if (stagePanel) {
+    stagePanel.addEventListener('pointerdown', () => {
+      if (autoplayTimer) stopAutoplay();
+    });
+  }
 
   prevBtn.addEventListener('click', () => {
     stopAutoplay();
@@ -671,7 +794,7 @@ function toggleFocusMode() {
   else openFocusMode();
 }
 
-function openFocusMode() {
+function openFocusMode(skipInitialType = false) {
   if (isFocusMode) return;
   const shell = document.getElementById('reel-shell');
   const modalSlot = document.getElementById('reel-modal-slot');
@@ -684,7 +807,7 @@ function openFocusMode() {
   focusBtn.textContent = '✕ Exit Focus';
   isFocusMode = true;
 
-  if (currentSceneIndex === 0 && !flowState.isTyping) {
+  if (!skipInitialType && currentSceneIndex === 0 && !flowState.isTyping && !autoplayTimer) {
     startTypingPreset(flowState.presetKey || 'recommend_imax');
   }
 }
@@ -716,133 +839,198 @@ function pulseElementClick(elId, callback) {
   }, 600);
 }
 
-function scheduleAutoplayStepActions() {
+const DIRECTOR_CUES = [
+  // Act 1 (0 - 18s): Security Block -> Squad AI Seat Allocation
+  { at: 0, id: 'a1_init', run: () => {
+    flowState = createInitialFlowState();
+    switchDemoMode('CUSTOMER', 0);
+    startTypingPreset('attack');
+  }},
+  { at: 7200, id: 'a1_squad', run: () => {
+    switchDemoMode('CUSTOMER', 0);
+    startTypingPreset('recommend_squad');
+  }},
+  { at: 15500, id: 'a1_pulse_next', run: () => {
+    pulseElementClick('btn-to-seats');
+  }},
+
+  // Act 2 (18s - 34s): Redisson Lock + PricingEngine Strategy Swap + AST Promos
+  { at: 18000, id: 'a2_enter', run: () => {
+    flowState.movieId = 'spiderverse';
+    flowState.seats = new Set(['C1', 'C2', 'C3']);
+    flowState.format = 'STANDARD';
+    flowState.addCombo = true;
+    flowState.lockFlash = 'Redisson Lock ACQUIRED: seat:C1,C2,C3 (TTL 300s)';
+    switchDemoMode('CUSTOMER', 1);
+  }},
+  { at: 23500, id: 'a2_imax', run: () => {
+    flowState.format = 'IMAX';
+    flowState.lockFlash = 'PricingEngine swapped -> ImaxLargeFormatStrategy (+AST stacking)';
+    renderScene(1);
+  }},
+  { at: 31500, id: 'a2_cta', run: () => {
+    pulseElementClick('btn-to-checkout');
+  }},
+
+  // Act 3 (34s - 54s): Resilience4j CB OPEN -> Card Saga Rollback -> Wallet Settlement -> Idempotent Replay
+  { at: 34000, id: 'a3_cb_open', run: () => {
+    flowState.paymentMethod = 'CARD';
+    flowState.cbState = 'OPEN';
+    flowState.paymentError = 'Resilience4j Circuit Breaker OPEN — Card Gateway short-circuited safely.';
+    switchDemoMode('CUSTOMER', 2);
+  }},
+  { at: 38500, id: 'a3_saga_fault', run: () => {
+    flowState.cbState = 'CLOSED';
+    flowState.simulateSagaRollback = true;
+    executeCheckout(false);
+    renderScene(2);
+  }},
+  { at: 44500, id: 'a3_wallet_pay', run: () => {
+    flowState.paymentMethod = 'WALLET';
+    executeCheckout(false);
+    renderScene(2);
+  }},
+  { at: 49000, id: 'a3_idemp_replay', run: () => {
+    const rbtn = document.getElementById('btn-test-idemp-replay');
+    if (rbtn) {
+      rbtn.classList.add('demo-clicking');
+      rbtn.click();
+    }
+  }},
+
+  // Act 4 (54s - 68s): QR Ticket + HMAC JSON -> Gate 200 & 409 Replay -> Named SplitMoney
+  { at: 54000, id: 'a4_ticket', run: () => {
+    flowState.showHmacPayload = true;
+    switchDemoMode('CUSTOMER', 3);
+  }},
+  { at: 57500, id: 'a4_scan_ok', run: () => {
+    flowState.showHmacPayload = false;
+    if (flowState.ticket) flowState.ticket.scanned = true;
+    renderScene(3);
+  }},
+  { at: 60000, id: 'a4_scan_409', run: () => {
+    if (flowState.ticket) {
+      flowState.gateError = `409 Conflict: Ticket ${flowState.ticket.passId} already scanned at Auditorium Gate (replay blocked).`;
+      renderScene(3);
+    }
+  }},
+  { at: 62500, id: 'a4_wallet_split', run: () => {
+    switchDemoMode('CUSTOMER', 4);
+  }},
+  { at: 65000, id: 'a4_settle', run: () => {
+    const sbtn = document.getElementById('btn-settle-split');
+    if (sbtn && !sbtn.disabled) sbtn.click();
+  }},
+
+  // Act 5 (68s - 80s): Admin RBAC 403 -> Surge 1.15x -> Outbox SKIP LOCKED -> Live Customer Surge
+  { at: 68000, id: 'a5_rbac_deny', run: () => {
+    flowState.adminRole = 'PATRON';
+    flowState.adminError = '403 Forbidden: AuthService.requirePermission("ADMIN_ACCESS") blocked PATRON mutation.';
+    switchDemoMode('ADMIN', 0);
+  }},
+  { at: 71000, id: 'a5_admin_surge', run: () => {
+    flowState.adminRole = 'EXECUTIVE_ADMIN';
+    flowState.adminError = '';
+    flowState.remoteConfig.surgeMultiplier = 1.15;
+    pushOutboxNotification('REMOTE_CONFIG_UPDATED', 'surge_multiplier', 'Surge Multiplier 1.15×', 'Redis @CacheEvict synced globally.');
+    renderScene(0);
+  }},
+  { at: 74000, id: 'a5_outbox', run: () => {
+    switchDemoMode('ADMIN', 2);
+  }},
+  { at: 77000, id: 'a5_live_customer', run: () => {
+    switchDemoMode('CUSTOMER', 1);
+  }}
+];
+
+function ensureStateForChapter(actIdx) {
+  if (actIdx === 0) {
+    flowState = createInitialFlowState();
+    return;
+  }
+  flowState = createInitialFlowState();
+  flowState.movieId = 'spiderverse';
+  flowState.seats = new Set(['C1', 'C2', 'C3']);
+  flowState.format = actIdx >= 2 ? 'IMAX' : 'STANDARD';
+  flowState.addCombo = true;
+  flowState.idempotencyKey = nextIdempotencyKey('spiderverse');
+  if (actIdx >= 3) {
+    flowState.paymentMethod = 'WALLET';
+    executeCheckout(false);
+  }
+}
+
+function scrubToChapter(actIdx, autoStart = true) {
+  const act = REEL_ACTS[Math.max(0, Math.min(actIdx, REEL_ACTS.length - 1))];
+  stopTypingAnimation();
   if (autoplayActionTimer) {
     clearTimeout(autoplayActionTimer);
     autoplayActionTimer = null;
   }
-  if (!autoplayTimer) {
-    setAutoplayTicker('');
-    return;
+  ensureStateForChapter(actIdx);
+  reelElapsedMs = act.startMs;
+  firedCueIds = new Set(DIRECTOR_CUES.filter((c) => c.at < act.startMs).map((c) => c.id));
+  lastActTriggered = act.id;
+  const startCue = DIRECTOR_CUES.find((c) => c.at === act.startMs);
+  if (startCue) {
+    firedCueIds.add(startCue.id);
+    startCue.run();
   }
+  renderChapterBar();
+  if (autoStart && !autoplayTimer) {
+    toggleAutoplay();
+  }
+}
 
-  if (demoMode === 'ADMIN') {
-    if (currentSceneIndex === 0) {
-      setAutoplayTicker('▶ Admin 1/2: Inspecting Remote Config & RBAC');
-      autoplayActionTimer = setTimeout(() => {
-        if (!autoplayTimer) return;
-        renderScene(2);
-        scheduleAutoplayStepActions();
-      }, 3200);
-    } else {
-      setAutoplayTicker('▶ Admin 2/2: Inspecting Outbox Virtual Threads');
-      autoplayActionTimer = setTimeout(() => {
-        if (!autoplayTimer) return;
-        switchDemoMode('CUSTOMER', 0);
-        flowState.ticket = null;
-        flowState.paidFingerprint = null;
-        flowState.splitSettled = false;
-        flowState.gateError = '';
-        startTypingPreset('recommend_squad');
-        scheduleAutoplayStepActions();
-      }, 3200);
+function startGuidedReel(startMs = 0) {
+  if (startMs === 0) {
+    scrubToChapter(0, false);
+  } else {
+    reelElapsedMs = startMs;
+  }
+  if (!autoplayTimer) toggleAutoplay();
+}
+
+function stepReelClock() {
+  if (!autoplayTimer) return;
+  reelElapsedMs += 200;
+
+  for (const cue of DIRECTOR_CUES) {
+    if (reelElapsedMs >= cue.at && !firedCueIds.has(cue.id)) {
+      firedCueIds.add(cue.id);
+      cue.run();
     }
-    return;
   }
 
-  if (currentSceneIndex === 0) {
-    setAutoplayTicker('▶ Step 1/5: Live AI Query & SecurityFilterChain');
-    autoplayActionTimer = setTimeout(() => {
-      if (!autoplayTimer || currentSceneIndex !== 0) return;
-      pulseElementClick('btn-to-seats', () => {
-        if (!autoplayTimer) return;
-        renderScene(1);
-        scheduleAutoplayStepActions();
-      });
-    }, 4000);
-  } else if (currentSceneIndex === 1) {
-    setAutoplayTicker('▶ Step 2/5: PricingEngine & AST Promos');
-    autoplayActionTimer = setTimeout(() => {
-      if (!autoplayTimer || currentSceneIndex !== 1) return;
-      pulseElementClick('btn-to-checkout', () => {
-        if (!autoplayTimer) return;
-        renderScene(2);
-        scheduleAutoplayStepActions();
-      });
-    }, 3400);
-  } else if (currentSceneIndex === 2) {
-    setAutoplayTicker('▶ Step 3/5: @IdempotentPayment & Checkout');
-    autoplayActionTimer = setTimeout(() => {
-      if (!autoplayTimer || currentSceneIndex !== 2) return;
-      const btnId = isCurrentOrderPaid() ? 'btn-view-paid-ticket' : 'btn-confirm-pay';
-      pulseElementClick(btnId, () => {
-        if (!autoplayTimer) return;
-        if (!isCurrentOrderPaid()) executeCheckout(false);
-        renderScene(3);
-        scheduleAutoplayStepActions();
-      });
-    }, 3400);
-  } else if (currentSceneIndex === 3) {
-    setAutoplayTicker('▶ Step 4/5: HMAC QR Pass & Outbox SSE');
-    autoplayActionTimer = setTimeout(() => {
-      if (!autoplayTimer || currentSceneIndex !== 3) return;
-      if (flowState.ticket && !flowState.ticket.scanned) {
-        pulseElementClick('btn-scan-gate', () => {
-          if (!autoplayTimer) return;
-          flowState.ticket.scanned = true;
-          renderScene(3);
-          autoplayActionTimer = setTimeout(() => {
-            if (!autoplayTimer || currentSceneIndex !== 3) return;
-            pulseElementClick('btn-to-wallet', () => {
-              if (!autoplayTimer) return;
-              renderScene(4);
-              scheduleAutoplayStepActions();
-            });
-          }, 1500);
-        });
-      } else {
-        pulseElementClick('btn-to-wallet', () => {
-          if (!autoplayTimer) return;
-          renderScene(4);
-          scheduleAutoplayStepActions();
-        });
-      }
-    }, 2200);
-  } else if (currentSceneIndex === 4) {
-    setAutoplayTicker('▶ Step 5/5: Double-Entry Ledger & SplitMoney');
-    autoplayActionTimer = setTimeout(() => {
-      if (!autoplayTimer || currentSceneIndex !== 4) return;
-      if (isCurrentOrderPaid() && !flowState.splitSettled) {
-        pulseElementClick('btn-settle-split', () => {
-          if (!autoplayTimer) return;
-          const btn = document.getElementById('btn-settle-split');
-          if (btn && !btn.disabled) btn.click();
-          autoplayActionTimer = setTimeout(() => {
-            if (!autoplayTimer || currentSceneIndex !== 4) return;
-            switchDemoMode('ADMIN', 0);
-            scheduleAutoplayStepActions();
-          }, 2200);
-        });
-      } else {
-        switchDemoMode('ADMIN', 0);
-        scheduleAutoplayStepActions();
-      }
-    }, 2400);
+  renderChapterBar();
+
+  if (reelElapsedMs >= REEL_DURATION_MS) {
+    reelElapsedMs = REEL_DURATION_MS;
+    stopAutoplay(false);
+    renderChapterBar();
   }
 }
 
 function toggleAutoplay() {
   const playBtn = document.getElementById('btn-autoplay');
   if (autoplayTimer) {
-    stopAutoplay();
+    stopAutoplay(true);
     return;
   }
+  if (reelElapsedMs >= REEL_DURATION_MS) {
+    scrubToChapter(0, false);
+  }
   playBtn.textContent = '⏸ Pause';
-  autoplayTimer = true;
-  scheduleAutoplayStepActions();
+  autoplayTimer = setInterval(stepReelClock, 200);
+  if (reelElapsedMs === 0 && firedCueIds.size === 0) {
+    const first = DIRECTOR_CUES[0];
+    firedCueIds.add(first.id);
+    first.run();
+  }
+  renderChapterBar();
 }
 
-function stopAutoplay() {
+function stopAutoplay(preserveClock = true) {
   if (autoplayTimer && typeof autoplayTimer !== 'boolean') {
     clearInterval(autoplayTimer);
   }
@@ -851,9 +1039,10 @@ function stopAutoplay() {
     clearTimeout(autoplayActionTimer);
     autoplayActionTimer = null;
   }
-  setAutoplayTicker('');
+  if (!preserveClock) reelElapsedMs = REEL_DURATION_MS;
   const playBtn = document.getElementById('btn-autoplay');
-  if (playBtn) playBtn.textContent = '▶ Auto-Play';
+  if (playBtn) playBtn.textContent = '▶ 80s Reel';
+  renderChapterBar();
 }
 
 function stopTypingAnimation() {
@@ -947,12 +1136,15 @@ function renderScene(idx) {
   });
 
   document.getElementById('reel-url').textContent = scene.route;
-  document.getElementById('reel-progress').style.width = `${((currentSceneIndex + 1) / list.length) * 100}%`;
+  if (!autoplayTimer && reelElapsedMs === 0) {
+    document.getElementById('reel-progress').style.width = `${((currentSceneIndex + 1) / list.length) * 100}%`;
+  }
   document.getElementById('stage-title').textContent = scene.name;
   document.getElementById('stage-summary').textContent = scene.summary;
   document.getElementById('stage-badge').textContent = scene.badge;
   updateNotifBadge();
   renderTelemetryBar();
+  renderChapterBar();
 
   const panel = document.getElementById('stage-panel');
 
@@ -1311,8 +1503,25 @@ function renderBookingStep(panel) {
         ${
           flowState.lockFlash
             ? `<div class="lock-flash-pill">🔒 ${flowState.lockFlash}</div>`
-            : `<p class="muted" style="font-size:0.76rem;margin-top:10px;">Click any seat to acquire/release Redisson distributed lock; grey seats are occupied.</p>`
+            : `<p class="muted" style="font-size:0.74rem;margin-top:8px;">Click any seat to acquire/release Redisson distributed lock; grey seats are occupied.</p>`
         }
+        <div style="font-size:0.76rem;font-weight:700;color:var(--violet-light);margin-top:10px;">PromoAstRuleEngine &amp; Stacking Resolver</div>
+        <div class="promo-card-list">
+          ${order.promoResults
+            .map(
+              (pr) => `
+              <div class="promo-item ${pr.applied ? 'applied' : !pr.active ? 'disabled' : ''}">
+                <div>
+                  <code>${pr.code}</code> · <span class="muted">${pr.reason}</span>
+                </div>
+                <strong class="${pr.applied ? 'ok' : 'muted'}">${
+                pr.applied ? `-${fmtCents(pr.discountCents)}` : pr.active ? pr.stacking : 'OFF'
+              }</strong>
+              </div>
+            `
+            )
+            .join('')}
+        </div>
       </div>
       <div>
         <div style="font-size:0.8rem;font-weight:700;color:var(--violet-light);">PricingEngine Strategy</div>
@@ -1352,23 +1561,6 @@ function renderBookingStep(panel) {
           <div class="receipt-row receipt-total"><span>Total Due</span><span class="ok">${fmtCents(
             order.totalCents
           )}</span></div>
-        </div>
-        <div style="font-size:0.76rem;font-weight:700;color:var(--violet-light);margin-top:8px;">PromoAstRuleEngine &amp; Stacking Resolver</div>
-        <div class="promo-card-list">
-          ${order.promoResults
-            .map(
-              (pr) => `
-              <div class="promo-item ${pr.applied ? 'applied' : !pr.active ? 'disabled' : ''}">
-                <div>
-                  <code>${pr.code}</code> · <span class="muted">${pr.reason}</span>
-                </div>
-                <strong class="${pr.applied ? 'ok' : 'muted'}">${
-                pr.applied ? `-${fmtCents(pr.discountCents)}` : pr.active ? pr.stacking : 'OFF'
-              }</strong>
-              </div>
-            `
-            )
-            .join('')}
         </div>
         <div class="flow-cta-row">
           <button class="btn btn-outline btn-sm" id="btn-back-ai">← Ask AI Again</button>
