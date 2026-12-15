@@ -587,7 +587,6 @@ function getCurrentActIndex(ms = reelElapsedMs) {
 function renderChapterBar() {
   const pillsWrap = document.getElementById('chapter-pills');
   const clockEl = document.getElementById('reel-clock');
-  const modePill = document.getElementById('btn-toggle-sandbox');
   const captionEl = document.getElementById('director-caption');
   const progressEl = document.getElementById('reel-progress');
 
@@ -595,12 +594,14 @@ function renderChapterBar() {
   const act = REEL_ACTS[activeActIdx];
 
   if (clockEl) {
-    clockEl.textContent = `${formatMmSs(reelElapsedMs)} / ${formatMmSs(REEL_DURATION_MS)}`;
+    clockEl.innerHTML = `<span class="dot-pulse" style="width:7px;height:7px;margin-right:5px;"></span>${formatMmSs(
+      reelElapsedMs
+    )} / ${formatMmSs(REEL_DURATION_MS)}`;
   }
 
   if (pillsWrap) {
     pillsWrap.innerHTML = REEL_ACTS.map((a, i) => {
-      const cls = i === activeActIdx && (autoplayTimer || reelElapsedMs > 0) ? 'active' : i < activeActIdx && reelElapsedMs > 0 ? 'done' : '';
+      const cls = i === activeActIdx ? 'active' : i < activeActIdx ? 'done' : '';
       return `<button class="chapter-pill ${cls}" data-chapter="${i}">${a.label}</button>`;
     }).join('');
     pillsWrap.querySelectorAll('[data-chapter]').forEach((btn) => {
@@ -610,35 +611,21 @@ function renderChapterBar() {
     });
   }
 
-  if (modePill) {
-    if (autoplayTimer) {
-      modePill.className = 'mode-pill is-reel';
-      modePill.textContent = '🎬 80s Guided Reel';
-    } else {
-      modePill.className = 'mode-pill';
-      modePill.textContent = '🛠️ Sandbox Mode';
-    }
-  }
-
   if (captionEl) {
-    if (autoplayTimer || reelElapsedMs > 0) {
-      captionEl.style.display = 'flex';
-      const prefix = reelElapsedMs >= REEL_DURATION_MS ? '✓ Complete:' : '🎬';
-      captionEl.innerHTML = `<span><strong>${prefix}</strong> ${act.caption}</span>${
-        reelElapsedMs >= REEL_DURATION_MS
-          ? `<button class="chip-btn" id="btn-replay-80s" style="padding:3px 9px;font-size:0.72rem;white-space:nowrap;">↺ Replay 80s</button>`
-          : ''
-      }`;
-      const rbtn = document.getElementById('btn-replay-80s');
-      if (rbtn) {
-        rbtn.addEventListener('click', () => startGuidedReel(0));
-      }
-    } else {
-      captionEl.style.display = 'none';
+    captionEl.style.display = 'flex';
+    const prefix = autoplayTimer ? '🎬 Auto-Playing:' : '⏸ Paused:';
+    captionEl.innerHTML = `<span><strong>${prefix}</strong> ${act.caption}</span>${
+      !autoplayTimer
+        ? `<button class="chip-btn" id="btn-resume-reel" style="padding:3px 9px;font-size:0.72rem;white-space:nowrap;">▶ Resume Auto-Play</button>`
+        : ''
+    }`;
+    const rbtn = document.getElementById('btn-resume-reel');
+    if (rbtn) {
+      rbtn.addEventListener('click', () => startGuidedReel(reelElapsedMs >= REEL_DURATION_MS ? 0 : reelElapsedMs));
     }
   }
 
-  if (progressEl && (autoplayTimer || reelElapsedMs > 0)) {
+  if (progressEl) {
     progressEl.style.width = `${Math.max(3, (reelElapsedMs / REEL_DURATION_MS) * 100)}%`;
   }
 }
@@ -647,81 +634,35 @@ function init() {
   renderSceneNav();
   renderScene(0);
   renderModules('all');
-  renderChapterBar();
   bindGlobalControls();
 
   const params = new URLSearchParams(window.location.search);
   if (params.get('reel') === '1') {
     openFocusMode(true);
-    startGuidedReel(0);
-  } else {
-    setupInlineReelObserver();
   }
-}
-
-function setupInlineReelObserver() {
-  const target = document.getElementById('demo-reel');
-  if (!target || typeof IntersectionObserver === 'undefined') return;
-  const observer = new IntersectionObserver(
-    (entries) => {
-      if (entries.some((e) => e.isIntersecting) && !hasAutoTypedInline && currentSceneIndex === 0 && !flowState.isTyping) {
-        hasAutoTypedInline = true;
-        observer.disconnect();
-        startTypingPreset('recommend_imax');
-      }
-    },
-    { threshold: 0.35 }
-  );
-  observer.observe(target);
+  startGuidedReel(0);
 }
 
 function bindGlobalControls() {
-  const playBtn = document.getElementById('btn-autoplay');
-  const prevBtn = document.getElementById('btn-prev');
-  const nextBtn = document.getElementById('btn-next');
   const focusBtn = document.getElementById('btn-focus');
   const heroPlayBtn = document.getElementById('hero-play-reel');
   const modal = document.getElementById('reel-modal');
 
-  playBtn.addEventListener('click', toggleAutoplay);
-  focusBtn.addEventListener('click', toggleFocusMode);
+  if (focusBtn) focusBtn.addEventListener('click', toggleFocusMode);
 
-  heroPlayBtn.addEventListener('click', () => {
-    openFocusMode(true);
-    startGuidedReel(0);
-  });
-
-  const sandboxBtn = document.getElementById('btn-toggle-sandbox');
-  if (sandboxBtn) {
-    sandboxBtn.addEventListener('click', () => {
-      if (autoplayTimer) {
-        stopAutoplay();
-      } else {
-        startGuidedReel(reelElapsedMs >= REEL_DURATION_MS ? 0 : reelElapsedMs);
-      }
+  if (heroPlayBtn) {
+    heroPlayBtn.addEventListener('click', () => {
+      openFocusMode(true);
+      if (!autoplayTimer) startGuidedReel(0);
     });
   }
 
   const stagePanel = document.getElementById('stage-panel');
   if (stagePanel) {
     stagePanel.addEventListener('pointerdown', () => {
-      if (autoplayTimer) stopAutoplay();
+      if (autoplayTimer) stopAutoplay(true);
     });
   }
-
-  prevBtn.addEventListener('click', () => {
-    stopAutoplay();
-    stopTypingAnimation();
-    const list = getActiveScenes();
-    renderScene((currentSceneIndex - 1 + list.length) % list.length);
-  });
-
-  nextBtn.addEventListener('click', () => {
-    stopAutoplay();
-    stopTypingAnimation();
-    const list = getActiveScenes();
-    renderScene((currentSceneIndex + 1) % list.length);
-  });
 
   document.querySelectorAll('[data-demo-mode]').forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -1005,14 +946,13 @@ function stepReelClock() {
   renderChapterBar();
 
   if (reelElapsedMs >= REEL_DURATION_MS) {
-    reelElapsedMs = REEL_DURATION_MS;
-    stopAutoplay(false);
-    renderChapterBar();
+    // Seamless endless loop for hands-off Demo Reel
+    scrubToChapter(0, true);
+    return;
   }
 }
 
 function toggleAutoplay() {
-  const playBtn = document.getElementById('btn-autoplay');
   if (autoplayTimer) {
     stopAutoplay(true);
     return;
@@ -1020,7 +960,6 @@ function toggleAutoplay() {
   if (reelElapsedMs >= REEL_DURATION_MS) {
     scrubToChapter(0, false);
   }
-  playBtn.textContent = '⏸ Pause';
   autoplayTimer = setInterval(stepReelClock, 200);
   if (reelElapsedMs === 0 && firedCueIds.size === 0) {
     const first = DIRECTOR_CUES[0];
@@ -1039,9 +978,7 @@ function stopAutoplay(preserveClock = true) {
     clearTimeout(autoplayActionTimer);
     autoplayActionTimer = null;
   }
-  if (!preserveClock) reelElapsedMs = REEL_DURATION_MS;
-  const playBtn = document.getElementById('btn-autoplay');
-  if (playBtn) playBtn.textContent = '▶ 80s Reel';
+  if (!preserveClock) reelElapsedMs = 0;
   renderChapterBar();
 }
 

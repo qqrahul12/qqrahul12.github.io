@@ -15,7 +15,7 @@
     href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="./styles.css?v=13" />
+  <link rel="stylesheet" href="./styles.css?v=14" />
 </head>
 <body>
   <header class="topbar">
@@ -252,9 +252,7 @@
                 <button class="notif-pill-btn" id="btn-notif-bell" title="Simulated Outbox SSE Notifications">
                   🔔 <span id="notif-unread-count">0</span>
                 </button>
-                <button class="btn btn-outline btn-sm" id="btn-prev">← Prev</button>
-                <button class="btn btn-primary btn-sm" id="btn-autoplay">▶ 80s Reel</button>
-                <button class="btn btn-outline btn-sm" id="btn-next">Next →</button>
+                <span class="reel-clock" id="reel-clock"><span class="dot-pulse" style="width:7px;height:7px;margin-right:4px;"></span>00:00 / 01:20</span>
                 <button class="btn btn-outline btn-sm" id="btn-focus">⛶ Focus Mode</button>
               </div>
             </div>
@@ -264,13 +262,7 @@
             </div>
 
             <div class="reel-chapters-bar" id="reel-chapters-bar">
-              <div class="chapters-left">
-                <span class="reel-clock" id="reel-clock">00:00 / 01:20</span>
-                <div class="chapter-pills" id="chapter-pills"></div>
-              </div>
-              <button class="mode-pill" id="btn-toggle-sandbox" title="Toggle between 80s Guided Reel and Interactive Sandbox">
-                🛠️ Sandbox Mode
-              </button>
+              <div class="chapter-pills" id="chapter-pills"></div>
             </div>
 
             <div class="reel-telemetry-bar" id="reel-telemetry-bar">
@@ -632,6 +624,6 @@
     </div>
   </footer>
 
-  <script src="./app.js?v=13"></script>
+  <script src="./app.js?v=14"></script>
 </body>
 </html>
